@@ -93,6 +93,13 @@ const route = async (method: string, url: URL, body: Record<string, unknown>): P
 
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  // Test hook (preview only): window.__failApi = { '/api/state': 2 } makes the next 2 calls to that path fail.
+  const fails = (window as unknown as { __failApi?: Record<string, number> }).__failApi;
+  const path = String(input instanceof Request ? input.url : input).replace(/^https?:\/\/[^/]+/, '').split('?')[0] ?? '';
+  if (fails && (fails[path] ?? 0) > 0) {
+    fails[path] = (fails[path] ?? 0) - 1;
+    throw new TypeError('Failed to fetch (preview test hook)');
+  }
   const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, 'http://preview.local');
   if (!url.pathname.startsWith('/api/')) return realFetch(input, init);
   try {

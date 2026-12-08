@@ -4,13 +4,31 @@ import { postDaily, postFeatured } from '../core/apex';
 
 export const scheduler = new Hono();
 
-/** 00:05 UTC: today's race, then yesterday's most-liked community track as the Grand Prix. */
+// Two separate jobs, 30 minutes apart (see devvit.json): two posts in the same second
+// from a new subreddit look like a spam burst to Reddit, and a failure in one job
+// can never block the other.
+
+/** 00:05 UTC: today's race. */
 scheduler.post('/daily', async (c) => {
   const day = todayUTC();
-  // Each post on its own: a failed daily must not cost the community its Grand Prix, or the reverse.
-  const [daily, gp] = await Promise.allSettled([postDaily(day), postFeatured()]);
-  const show = (r: PromiseSettledResult<string | null>) => (r.status === 'fulfilled' ? (r.value ?? 'none') : `FAILED ${String(r.reason)}`);
-  console.log(`daily ${day}: ${show(daily)}; grand prix: ${show(gp)}`);
-  const ok = daily.status === 'fulfilled' && gp.status === 'fulfilled';
-  return c.json({ status: ok ? 'ok' : 'error' }, ok ? 200 : 500);
+  try {
+    const id = await postDaily(day);
+    console.log(`daily ${day}: ${id}`);
+    return c.json({ status: 'ok' });
+  } catch (error) {
+    console.error(`daily ${day} failed: ${String(error)}`);
+    return c.json({ status: 'error' }, 500);
+  }
+});
+
+/** 00:35 UTC: yesterday's most-liked community track as the Grand Prix (if there is one). */
+scheduler.post('/gp', async (c) => {
+  try {
+    const id = await postFeatured();
+    console.log(`grand prix: ${id ?? 'none'}`);
+    return c.json({ status: 'ok' });
+  } catch (error) {
+    console.error(`grand prix failed: ${String(error)}`);
+    return c.json({ status: 'error' }, 500);
+  }
 });

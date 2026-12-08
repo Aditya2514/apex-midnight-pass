@@ -50,6 +50,10 @@
       "daily-apex": {
         "endpoint": "/internal/scheduler/daily",
         "cron": "5 0 * * *"
+      },
+      "gp-apex": {
+        "endpoint": "/internal/scheduler/gp",
+        "cron": "35 0 * * *"
       }
     }
   },

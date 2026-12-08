@@ -119,21 +119,36 @@ export const App = () => {
   }, [racing, applyPending]);
   const loggedIn = Boolean(safeUserId());
 
-  useEffect(() => {
-    api
-      .state()
-      .then((s: StateResponse) => {
-        setHomeKey(s.track.key);
-        setCurrent({ track: s.track, me: s.me, stats: s.stats, unlock: s.unlock });
-        setStreak(s.streak);
-        setWallet(s.wallet ?? null);
-      })
-      .catch((e) => {
-        console.error(e);
-        setError('Could not load today’s race. Pull to refresh or try again in a moment.');
-      })
-      .finally(() => setLoading(false));
+  /**
+   * Load today's race. A Reddit post has no pull-to-refresh, and a cold server can
+   * fail the very first request, so retry once on our own, then offer a button.
+   */
+  const loadState = useCallback(() => {
+    const attempt = (n: number) => {
+      api
+        .state()
+        .then((s: StateResponse) => {
+          setHomeKey(s.track.key);
+          setCurrent({ track: s.track, me: s.me, stats: s.stats, unlock: s.unlock });
+          setStreak(s.streak);
+          setWallet(s.wallet ?? null);
+          setLoading(false);
+        })
+        .catch((e) => {
+          console.error(e);
+          if (n === 0) {
+            window.setTimeout(() => attempt(1), 1500);
+            return;
+          }
+          setError('Could not load today’s race. Check your connection and try again.');
+          setLoading(false);
+        });
+    };
+    attempt(0);
   }, []);
+  useEffect(() => {
+    loadState();
+  }, [loadState]);
 
   const loadCommunity = useCallback(() => {
     api.community().then(setCommunity).catch(() => toast('Could not load tracks'));
@@ -163,6 +178,12 @@ export const App = () => {
       racingRef.current = true;
       try {
         const r = await api.run(current.track.key, line);
+        // A server error comes back as { type: 'error', message } rather than a run result.
+        if (!r || typeof (r as { accepted?: unknown }).accepted !== 'boolean') {
+          const msg = (r as { message?: unknown } | null)?.message;
+          toast(`Run not saved: ${typeof msg === 'string' && msg ? msg : 'the server had a problem'}`);
+          return null;
+        }
         if (r.accepted) {
           setCurrent((c) => (c ? { ...c, me: r.me, stats: r.stats, unlock: r.unlock ?? c.unlock } : c));
         }
@@ -193,6 +214,15 @@ export const App = () => {
           <b>APEX</b>
         </div>
         <p style={{ color: 'var(--muted)' }}>{error}</p>
+        {error && (
+          <button type="button" className="btn btn-go" onClick={() => {
+              setError(null);
+              setLoading(true);
+              loadState();
+            }}>
+            Try again
+          </button>
+        )}
       </div>
     );
   }

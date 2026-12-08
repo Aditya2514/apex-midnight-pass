@@ -39,7 +39,9 @@ let shared: AudioContext | null = null;
 const getCtx = (): AudioContext | null => {
   try {
     if (!shared) {
-      const Ctor = window.AudioContext;
+      // Older iPhones (before iOS 14.5) only have the prefixed constructor.
+      const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctor) return null;
       shared = new Ctor();
     }
     return shared;

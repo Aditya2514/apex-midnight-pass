@@ -41,6 +41,7 @@ test('install, the mod menu and the scheduler never post today twice', async () 
   }
   await call('/internal/triggers/on-app-install', { method: 'POST' });
   await call('/internal/scheduler/daily', { method: 'POST' });
+  await call('/internal/scheduler/gp', { method: 'POST' });
   const titles = posts().map((p) => p[1]);
   assert.equal(titles.length, 1, titles.join('\n'));
   assert.equal(posts()[0][2].day, today);
@@ -130,7 +131,7 @@ test('flair: on and off reach Reddit; a Reddit error is reported, not thrown', a
   console.log('flair calls:', fl.join(' | '));
 });
 
-test('a failed daily post does not block the Grand Prix, and the job reports the error', async () => {
+test('the daily and the Grand Prix are separate jobs: one failing never blocks the other', async () => {
   // Yesterday a player built a track and someone liked it, so today has a Grand Prix to post.
   const { planForDay, trackName } = await import('../../src/shared/apex');
   const { encodeCenter } = await import('../../src/shared/views');
@@ -147,14 +148,14 @@ test('a failed daily post does not block the Grand Prix, and the job reports the
   const { reddit } = await import('@devvit/web/server');
   reddit.submitCustomPost = async (o: any) => { if (o.postData.kind === 'daily') throw new Error('reddit 503'); fail.post = undefined; return realPost(o); };
   const r = await call('/internal/scheduler/daily', { method: 'POST' });
+  assert.equal(r.status, 500, 'the daily job reports its failure');
+  const gp = await call('/internal/scheduler/gp', { method: 'POST' });
   reddit.submitCustomPost = realPost; fail.post = undefined;
-  const added = posts().slice(before).map((p) => p[2].kind);
-  console.log('scheduler with failing daily ->', r.status, JSON.stringify(r.body), 'posted:', added.join(','));
-  assert.equal(r.status, 500, 'the job reports the failure');
-  assert.deepEqual(added, ['community'], 'the Grand Prix still went up');
-  // The next run retries the daily, and does not repeat the Grand Prix.
-  const again = await call('/internal/scheduler/daily', { method: 'POST' });
-  assert.equal(again.status, 200);
+  assert.equal(gp.status, 200, 'the Grand Prix job is unaffected');
+  assert.deepEqual(posts().slice(before).map((p) => p[2].kind), ['community'], 'the Grand Prix went up');
+  // The next daily run retries the daily; running the Grand Prix job again does not repeat it.
+  assert.equal((await call('/internal/scheduler/daily', { method: 'POST' })).status, 200);
+  assert.equal((await call('/internal/scheduler/gp', { method: 'POST' })).status, 200);
   assert.deepEqual(posts().slice(before).map((p) => p[2].kind), ['community', 'daily']);
 });
 

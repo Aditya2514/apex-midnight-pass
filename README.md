@@ -271,7 +271,7 @@ sequenceDiagram
 | Reddit feature | In APEX |
 |---|---|
 | **Interactive posts** | Animated feed card (live track preview, racers, your best) and a full-screen game |
-| **Scheduler** | A new daily race at 00:05 UTC, plus the Community Grand Prix |
+| **Scheduler** | A new daily race at 00:05 UTC; the Community Grand Prix as a separate job at 00:35 UTC (never two posts at once) |
 | **Redis** | Tries, best lines, leaderboards, medal counts, streaks, community tracks, likes |
 | **Comments** | One tap posts your **verified** result as a spoiler-free comment |
 | **User flair** | Opt-in streak flair: *🔥 7-day streak* next to your name |
