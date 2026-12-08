@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.reddit.com/r/ApexMidnightPass/"><img alt="Play on Reddit" src="https://img.shields.io/badge/PLAY%20ON%20REDDIT-r%2FApexMidnightPass-FF4500?style=for-the-badge&logo=reddit&logoColor=white"></a>
+  <a href="https://www.reddit.com/r/apex_aditya_dev5/"><img alt="Play on Reddit" src="https://img.shields.io/badge/PLAY%20ON%20REDDIT-r%2Fapex__aditya__dev5-FF4500?style=for-the-badge&logo=reddit&logoColor=white"></a>
   <a href="https://developers.reddit.com/apps/apex-aditya"><img alt="App listing" src="https://img.shields.io/badge/Devvit%20app-apex--aditya-1f2340?style=for-the-badge"></a>
 </p>
 
@@ -13,7 +13,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
   <img alt="Hono" src="https://img.shields.io/badge/Hono-server-E36002?logo=hono&logoColor=white">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-state-DC382D?logo=redis&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/audit-56%20tests%20passing-2ea44f">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-70%20passing-2ea44f">
   <img alt="Hackathon" src="https://img.shields.io/badge/Reddit-Game%20of%20the%20Day%20Hackathon%202026-ffb74d">
 </p>
 
@@ -100,7 +100,7 @@ Drawing on a phone is the hardest part of the game, so it borrows the best ideas
 | Tool | Inspired by | Detail |
 |---|---|---|
 | **Edge assist** | Lane assist in racing games | Drift past the edge and your line rides along it instead of crashing. The inside margin grows with corner curvature. In testing, realistic shaky strokes finished **99 %** of the time with assist and **9 %** without. It never draws the line for you |
-| **AHEAD window** | Map loupes | Your finger hides the road, so a loupe shows the next stretch. Lift anytime and touch the glowing end to carry on |
+| **AHEAD window** | Map loupes | Your finger hides the road, so a loupe shows the stretch just ahead of it. It moves out of the way of your hand: finger top-left → window bottom-left; top-right → top-left; bottom-left → top-right; bottom-right → top-left. It models the finger pad (which covers ~50 px above the touch) and a right hand leaning down-right, only switches once your finger is clearly in a new quarter (no flicker), and glides there. Lift anytime and touch the glowing end to carry on |
 | **Bend to edit** | Vector pen tools | Drag any part of your line and the nearby points follow with a smooth falloff |
 | **Live speed colours** | Telemetry overlays | The line is coloured by predicted speed after you lift. No time is shown, so you still have to race it |
 | **Undo, haptics, pen sound** | Sketching apps | 30 steps of undo, a light buzz when your line starts riding the edge or leaves the road, and a soft pen scratch that follows your speed |
@@ -277,6 +277,7 @@ sequenceDiagram
 | **User flair** | Opt-in streak flair: *🔥 7-day streak* next to your name |
 | **Moderator menu** | Post (or open) today's race · post the Grand Prix |
 | **Logged-out visitors** | Can play. They're asked to log in only to save a time |
+| **Reddit's webview** | No outside network requests and no `eval` in the bundle; `devvit.json` validated against Devvit's own schema; the app posts at most twice a day, 30 minutes apart, and never duplicates a post |
 
 **Community Grand Prix:** anyone can draw a road in the **Tracks** tab and pick the car and weather. The server checks it's raceable, the Engineer sets the medals, and **yesterday's most-liked track becomes today's Grand Prix**, credited to its builder. Track names are generated, so there's no free text to moderate.
 
@@ -329,12 +330,15 @@ The idea that holds it together: **the physics and the game rules are written on
 
 | Area | Evidence |
 |---|---|
-| **Audit suite** | **56 tests**, all passing (`npm run test:audit`), including a **30-day economy simulation** (3 seeds) where an independent model must agree with the server to the coin, every day |
+| **Audit suite** | **60 tests**, all passing (`npm run test:audit`), including a **30-day economy simulation** (3 seeds) where an independent model must agree with the server to the coin, every day, and the AHEAD window rule checked at **21,826 fingertip positions** on 4 phone sizes |
+| **Server routes** | **10 tests** (`npm run test:server`) driving the real Hono routes through a fake Devvit runtime, including a **1,500-request fuzz attack** (hostile bodies, 7 identities, 20 requests at a time): no server errors, no prototype pollution, tries ≤ 5, coins ≥ 0, no stuck locks |
 | **Security** | Coin farming, double payouts, overspending and double-buys under parallel requests; malformed, NaN and memory-bomb lines; key injection and future days; logged-out writes; unlock and rival bypasses; concurrent tries, builds, likes and comments; lock recovery after a Redis error |
 | **Reliability** | A full **year** of daily tracks (all valid, all finishable); **3,000 fuzzed lines × 3 cars** with no NaN or throw; client and server times identical; boards consistent over 400 random runs; day rollover and streaks |
 | **Speed** | A verified run takes **0.65 ms** on the server. The Engineer takes ≤ 2.2 s per daily |
 | **Frame rate** | With the CPU slowed 4× to mimic a budget phone: drawing **59–60 fps**, racing **37–50 fps**, adapting as it goes |
-| **Browser playtests** | Scripted Playwright days: five tries, medals, coaching, unlock card, rival duel, and a 0 px layout-shift check |
+| **Browser playtests** | Scripted Playwright days (five tries, medals, coaching, unlock card, rival duel, 0 px layout shift), real touch input (one stroke and lift-and-continue), 12 races in one session (memory flat, 58–60 fps), and fault injection: storage blocked or corrupted, no audio, server errors, a dropped connection, slow networks, 280 px to 1920 px screens, 125 % text |
+| **Slow networks and impatient taps** | A loading screen on first load (with a slow-connection note), a loading layer for anything that takes longer than 0.2 s, and one request per action: 5 instant taps on GO send **one** run and spend **one** try; 5 taps on a slow race open send **one** request. A failed first load retries itself, then offers **Try again**; a run the server could not save says so |
+| **Older phones** | No JavaScript newer than iPhone Safari supports; fallbacks for `roundRect` (iOS 15) and `webkitAudioContext` (before iOS 14.5) |
 | **Accessibility** | Speed colours avoid the red–green pair; every control is labelled; touch targets ≥ 44 px; reduced motion turns off shake and slow motion; mute is remembered |
 
 ---
@@ -348,7 +352,8 @@ npm install
 
 npm run preview        # standalone playable build in dist-preview/ (no Reddit needed)
 npm run test:unit      # physics + track tests (fast)
-npm run test:audit     # + security, reliability and economy audit (~5 min)
+npm run test:audit     # + security, reliability, economy, comment and AHEAD-window audits (~5 min)
+npm run test:server    # the real server routes on a fake Devvit runtime, incl. a 1,500-request fuzz
 ```
 
 To run it on Reddit (Node 24+, a Reddit account), follow **[SETUP.md](SETUP.md)**: `devvit login` → `devvit init --force` → playtest on your own subreddit → `npm run deploy`.
