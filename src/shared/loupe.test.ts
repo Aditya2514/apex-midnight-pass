@@ -2,7 +2,7 @@
 // Run with: npx tsx --test src/shared/loupe.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseLoupeCorner, loupeCorners, loupeCovered } from '../client/race/loupe';
+import { chooseLoupeCorner, loupeCorners, loupeCovered, loupeHidden } from '../client/race/loupe';
 import type { Corner } from '../client/race/loupe';
 
 // Canvas sizes in device pixels (CSS size × DPR) for common phones in the game layout.
@@ -28,14 +28,19 @@ test('every fingertip position: never under the finger, never under the hand whe
         const k = chooseLoupeCorner(pen, cw, ch, W, ph.dpr, '');
         const anyClear = (Object.keys(cs) as Corner[]).some((c) => !loupeCovered(cs[c], pen, ph.dpr));
         if (anyClear) assert.ok(!loupeCovered(cs[k], pen, ph.dpr), `${ph.name} finger at ${x / ph.dpr},${y / ph.dpr} -> ${k}`);
-        else forced++;
-        // Bottom-right only when nothing else is clear.
-        if (k === 'br') assert.ok((['tl', 'tr', 'bl'] as Corner[]).every((c) => loupeCovered(cs[c], pen, ph.dpr)));
+        else {
+          forced++;
+          // Nothing fully clear: it must be the least hidden corner.
+          const least = Math.min(...(Object.keys(cs) as Corner[]).map((c) => loupeHidden(cs[c], pen, ph.dpr)));
+          assert.ok(loupeHidden(cs[k], pen, ph.dpr) <= least + 1e-9, `${ph.name} ${x},${y}: not the least hidden`);
+        }
+        // Bottom-right only when the other three are covered.
+        if (k === 'br' && anyClear) assert.ok((['tl', 'tr', 'bl'] as Corner[]).every((c) => loupeCovered(cs[c], pen, ph.dpr)));
       }
     }
   }
   console.log(`${positions} fingertip positions on ${PHONES.length} phones; no clear corner at ${forced} (${((forced / positions) * 100).toFixed(1)}%)`);
-  assert.ok(forced / positions < 0.03, 'almost everywhere has a clear corner');
+  assert.ok(forced / positions < 0.06, 'almost everywhere has a clear corner');
 });
 
 test('drawing a real stroke: the window stays put unless the finger reaches it (no flicker)', () => {
@@ -52,8 +57,33 @@ test('drawing a real stroke: the window stays put unless the finger reaches it (
     const next = chooseLoupeCorner(pen, cw, ch, W, ph.dpr, k);
     if (k && next !== k) moves++;
     k = next;
-    assert.ok(!loupeCovered(loupeCorners(cw, ch, W, ph.dpr)[k], pen, ph.dpr), `covered at step ${i}`);
+    const cs = loupeCorners(cw, ch, W, ph.dpr);
+    const anyClear = (Object.keys(cs) as Corner[]).some((c) => !loupeCovered(cs[c], pen, ph.dpr));
+    if (anyClear) assert.ok(!loupeCovered(cs[k], pen, ph.dpr), `covered at step ${i}`);
+    else assert.ok(loupeHidden(cs[k], pen, ph.dpr) <= 0.12, `step ${i}: ${Math.round(loupeHidden(cs[k], pen, ph.dpr) * 100)}% hidden`);
   }
   console.log(`corner changes over a full stroke: ${moves}`);
   assert.ok(moves <= 4, `window moved ${moves} times`);
+});
+
+test('the reported case: drawing right along the road just under the window moves it away first', () => {
+  const ph = PHONES[1]!; // iPhone-size layout, like the screenshot
+  const cw = ph.w * ph.dpr;
+  const ch = ph.h * ph.dpr;
+  const W = Math.min(190, ph.w * 0.46) * ph.dpr;
+  const cs = loupeCorners(cw, ch, W, ph.dpr);
+  const tr = cs.tr;
+  // The glowing end sits just left of and below the top-right window; the road then runs right, under it.
+  let k: Corner = 'tr';
+  for (const gapCss of [6, 20, 34, 48]) {
+    k = 'tr';
+    for (let xCss = (tr.x / ph.dpr) - 30; xCss <= ph.w - 10; xCss += 4) {
+      const pen = { x: xCss * ph.dpr, y: tr.y + tr.w + gapCss * ph.dpr };
+      k = chooseLoupeCorner(pen, cw, ch, W, ph.dpr, k);
+      const pad = loupeHidden(cs[k], pen, ph.dpr);
+      // Once the finger is actually under the window, the window must have moved.
+      if (xCss >= tr.x / ph.dpr + 4) assert.notEqual(k, 'tr', `finger ${gapCss}px under the window at x=${xCss.toFixed(0)} but window stayed top-right`);
+      assert.ok(pad <= 0.12, `window ${k} is ${Math.round(pad * 100)}% hidden at x=${xCss.toFixed(0)}`);
+    }
+  }
 });

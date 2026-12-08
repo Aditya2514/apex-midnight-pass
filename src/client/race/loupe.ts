@@ -14,12 +14,16 @@ export const loupeCorners = (cw: number, ch: number, W: number, dpr: number): Re
 };
 
 /**
- * How much of the window the finger and hand hide (0..1). The fingertip is a disc;
- * the hand is a cone below it that widens with distance (a finger is narrow, the
- * palm and wrist further down are wide). Sampled on an 8×8 grid.
+ * How much of the window the finger and hand hide (0..1), sampled on an 8×8 grid.
+ * - The finger pad is an ellipse centred a little *above* the touch point: a real
+ *   finger covers more screen beyond the spot it registers (about 50 px up).
+ * - The hand is a cone below the fingertip that leans to the right, as for a right
+ *   hand (most players): narrow on the left, widening fast to the bottom-right.
  */
 export const loupeHidden = (c: Rect, pen: { x: number; y: number }, dpr: number): number => {
-  const tip = 34 * dpr;
+  const ax = 38 * dpr;
+  const ay = 42 * dpr;
+  const up = 12 * dpr;
   let hidden = 0;
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) {
@@ -27,25 +31,34 @@ export const loupeHidden = (c: Rect, pen: { x: number; y: number }, dpr: number)
       const py = c.y + ((j + 0.5) / 8) * c.w;
       const dx = px - pen.x;
       const dy = py - pen.y;
-      const onTip = dx * dx + dy * dy < tip * tip;
-      const inHand = dy > -6 * dpr && Math.abs(dx) < 26 * dpr + dy * 0.55;
-      if (onTip || inHand) hidden++;
+      const ex = dx / ax;
+      const ey = (dy + up) / ay;
+      const onPad = ex * ex + ey * ey < 1;
+      const inHand = dy > 0 && dx > -(22 * dpr + dy * 0.3) && dx < 22 * dpr + dy * 0.9;
+      if (onPad || inHand) hidden++;
     }
   }
   return hidden / 64;
 };
 
-/** Covered: the fingertip is on it, or the hand hides a meaningful part of it. */
+/**
+ * Covered: the finger is on or right at the edge of the window (it reaches about
+ * 50 px above the touch point, so the margin is larger below the window than
+ * elsewhere), or the hand hides a meaningful part of it.
+ */
 export const loupeCovered = (c: Rect, pen: { x: number; y: number }, dpr: number): boolean => {
-  const pad = 16 * dpr;
-  const tipOn = pen.x > c.x - pad && pen.x < c.x + c.w + pad && pen.y > c.y - pad && pen.y < c.y + c.w + pad;
-  return tipOn || loupeHidden(c, pen, dpr) > 0.2;
+  const side = 22 * dpr;
+  const below = 52 * dpr;
+  const above = 22 * dpr;
+  const tipOn = pen.x > c.x - side && pen.x < c.x + c.w + side && pen.y > c.y - above && pen.y < c.y + c.w + below;
+  return tipOn || loupeHidden(c, pen, dpr) > 0.12;
 };
 
 /**
  * Keep the current corner while it is clear (no flicker); otherwise take the
  * first clear one of: top corner away from the finger, the other top corner,
- * bottom-left (clear of a right hand), bottom-right.
+ * bottom-left (clear of a right hand), bottom-right. If none is fully clear,
+ * take the one the finger and hand hide least.
  */
 export const chooseLoupeCorner = (
   pen: { x: number; y: number },
@@ -59,5 +72,16 @@ export const chooseLoupeCorner = (
   if (current && !loupeCovered(cs[current], pen, dpr)) return current;
   const away: Corner = pen.x > cw / 2 ? 'tl' : 'tr';
   const order: Corner[] = [away, away === 'tl' ? 'tr' : 'tl', 'bl', 'br'];
-  return order.find((k) => !loupeCovered(cs[k], pen, dpr)) ?? away;
+  const clear = order.find((k) => !loupeCovered(cs[k], pen, dpr));
+  if (clear) return clear;
+  let best: Corner = away;
+  let least = Infinity;
+  for (const k of order) {
+    const h = loupeHidden(cs[k], pen, dpr);
+    if (h < least - 1e-9) {
+      least = h;
+      best = k;
+    }
+  }
+  return best;
 };
