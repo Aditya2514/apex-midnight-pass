@@ -18,5 +18,6 @@ Reddit Game of the Day Hackathon entry (Devvit Web). Deadline: Wed 9 Dec 2026, 0
 8. The user makes the subreddit Public (under 200 members) in Reddit's mod tools; Claude cannot do this from the terminal.
 
 ## Checks
-- `npm run test:types`, `npm run lint`, `npm run test:audit` (53 tests must pass).
+- `npm run test:types`, `npm run lint`, `npm run build` (the production build `deploy` uses), `npm run test:audit` (53 tests must pass).
+- `devvit build` is not a real command: it only prints "Did you mean init?". Use `npm run build`.
 - If a step fails, show the full error and fix the cause; don't retry blindly.
