@@ -13,7 +13,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
   <img alt="Hono" src="https://img.shields.io/badge/Hono-server-E36002?logo=hono&logoColor=white">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-state-DC382D?logo=redis&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/audit-53%20tests%20passing-2ea44f">
+  <img alt="Tests" src="https://img.shields.io/badge/audit-56%20tests%20passing-2ea44f">
   <img alt="Hackathon" src="https://img.shields.io/badge/Reddit-Game%20of%20the%20Day%20Hackathon%202026-ffb74d">
 </p>
 
@@ -273,7 +273,7 @@ sequenceDiagram
 | **Interactive posts** | Animated feed card (live track preview, racers, your best) and a full-screen game |
 | **Scheduler** | A new daily race at 00:05 UTC; the Community Grand Prix as a separate job at 00:35 UTC (never two posts at once) |
 | **Redis** | Tries, best lines, leaderboards, medal counts, streaks, community tracks, likes |
-| **Comments** | One tap posts your **verified** result as a spoiler-free comment |
+| **Comments** | One tap posts your **verified** result as a spoiler-free comment, written from your own race (medal, tries, improvement, rank) and worded differently for every player, so a busy thread never looks like a wall of bot comments |
 | **User flair** | Opt-in streak flair: *🔥 7-day streak* next to your name |
 | **Moderator menu** | Post (or open) today's race · post the Grand Prix |
 | **Logged-out visitors** | Can play. They're asked to log in only to save a time |
@@ -329,7 +329,7 @@ The idea that holds it together: **the physics and the game rules are written on
 
 | Area | Evidence |
 |---|---|
-| **Audit suite** | **53 tests**, all passing (`npm run test:audit`), including a **30-day economy simulation** (3 seeds) where an independent model must agree with the server to the coin, every day |
+| **Audit suite** | **56 tests**, all passing (`npm run test:audit`), including a **30-day economy simulation** (3 seeds) where an independent model must agree with the server to the coin, every day |
 | **Security** | Coin farming, double payouts, overspending and double-buys under parallel requests; malformed, NaN and memory-bomb lines; key injection and future days; logged-out writes; unlock and rival bypasses; concurrent tries, builds, likes and comments; lock recovery after a Redis error |
 | **Reliability** | A full **year** of daily tracks (all valid, all finishable); **3,000 fuzzed lines × 3 cars** with no NaN or throw; client and server times identical; boards consistent over 400 random runs; day rollover and streaks |
 | **Speed** | A verified run takes **0.65 ms** on the server. The Engineer takes ≤ 2.2 s per daily |

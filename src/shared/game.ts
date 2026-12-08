@@ -40,6 +40,7 @@ import type {
   GarageResponse,
 } from './api';
 import { COINS, LIVERIES, TIER_ORDER, isLiveryId, liveryById } from './garage';
+import { shareComment } from './share';
 import { encodeCenter, previewOf, profileOf, trackFromView } from './views';
 
 export type ZMember = { member: string; score: number };
@@ -720,12 +721,21 @@ export class Game {
   async shareText(key: string, who: Who): Promise<string | null> {
     const l = await this.load(key);
     if (!l || !who.userId) return null;
-    const me = await this.me(l.view, who);
+    const [me, st] = await Promise.all([this.me(l.view, who), this.stats(key, who)]);
     if (me.best === null || !me.bestMedal) return null;
-    const label = l.view.kind === 'daily' ? `APEX No. ${l.view.number} · ${l.view.name}` : `APEX Community GP · ${l.view.name}`;
-    const medal = { apex: 'APEX medal', gold: 'Gold', silver: 'Silver', bronze: 'Bronze', finish: 'Finished' }[me.bestMedal];
-    const delta = me.best - l.view.engineer.time;
-    return `${label}\n\n**${me.best.toFixed(3)}s** · ${medal} · ${delta <= 0 ? '−' : '+'}${Math.abs(delta).toFixed(3)} vs the Engineer · ${me.tries}/${me.maxTries} tries`;
+    const first = me.history.find((h) => h.ok && h.time !== null)?.time ?? null;
+    return shareComment({
+      seed: `${who.userId}|${key}`,
+      best: me.best,
+      medal: me.bestMedal,
+      gap: me.best - l.view.engineer.time,
+      tries: me.tries,
+      maxTries: me.maxTries,
+      firstTime: first,
+      rank: st.myRank,
+      racers: st.racers,
+      community: l.view.kind !== 'daily',
+    });
   }
 }
 
