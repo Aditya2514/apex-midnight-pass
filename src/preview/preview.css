@@ -1,0 +1,22 @@
+.pv { max-width: 1100px; margin: 0 auto; padding: 26px 20px 48px; }
+.pv-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 6px; }
+.pv-head h1 { font-size: clamp(34px, 5vw, 52px); margin: 0; }
+.pv-note { color: var(--muted); font-size: 14px; margin: 0 0 22px; max-width: 72ch; line-height: 1.55; }
+.pv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 28px; align-items: start; }
+@media (max-width: 880px) { .pv-grid { grid-template-columns: minmax(0, 1fr); } }
+.pv-label { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
+.post { background: #0f141a; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.post-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+.post-top .dot { width: 26px; height: 26px; border-radius: 50%; background: var(--amber); flex: none; }
+.post-embed { height: 300px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); position: relative; overflow: hidden; }
+.post-foot { display: flex; gap: 16px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
+.phone { height: 800px; max-height: calc(100vh - 32px); min-height: min(640px, calc(100vh - 32px)); border-radius: 32px; overflow: hidden; position: relative;
+  border: 8px solid #1c1f24; box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9); background: var(--bg); }
+.phone.flash { animation: flash 900ms ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 6px var(--amber); } 100% { box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.9); } }
+.how { margin-top: 22px; }
+.how li { margin-bottom: 7px; font-size: 14px; line-height: 1.5; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: #eef3f7; color: #0a0e12; padding: 10px 16px; border-radius: 999px; font: 700 14px var(--sans); transition: all 200ms; z-index: 100; max-width: 90vw; text-align: center; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .phone.flash { animation: none; } #toast { transition: none; } }

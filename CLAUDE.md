@@ -1,0 +1,22 @@
+# APEX: Midnight Pass — notes for Claude Code
+
+Reddit Game of the Day Hackathon entry (Devvit Web). Deadline: Wed 9 Dec 2026, 07:30 IST.
+
+## Hard rules
+- NEVER run `npm run launch` or `devvit publish`. It submits the app for public review, which the hackathon rules forbid.
+- Do not change game code to "fix" lint warnings; only errors block deploy.
+- Ask the user before anything that touches their Reddit account beyond upload/install/playtest.
+
+## Deploy steps (follow SETUP.md)
+1. `node -v` must be 24+.
+2. The app name must match in `devvit.json` and `package.json`. It is `apex-aditya` (registered and deployed; test subreddit r/ApexMidnightPass).
+3. `npm install`
+4. `npx devvit login` (opens a browser; the user approves), then `npx devvit whoami`.
+5. `npm run dev` → playtest on an auto-created test subreddit; report the subreddit link to the user. The user tests on their phone, then runs the mod-menu item "APEX: post last 3 days (demo)".
+6. `npm run deploy` (tsc + lint + `devvit upload`).
+7. `npx devvit install r/<test-subreddit> <app-name>` so the subreddit runs the uploaded build.
+8. The user makes the subreddit Public (under 200 members) in Reddit's mod tools; Claude cannot do this from the terminal.
+
+## Checks
+- `npm run test:types`, `npm run lint`, `npm run test:audit` (38 tests must pass).
+- If a step fails, show the full error and fix the cause; don't retry blindly.
