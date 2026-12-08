@@ -4,7 +4,10 @@ import type { CarId } from '../../shared/apex';
 
 const MUTE_KEY = 'apex.muted';
 
+let memMuted: boolean | null = null;
+
 export const isMuted = (): boolean => {
+  if (memMuted !== null) return memMuted;
   try {
     return window.localStorage.getItem(MUTE_KEY) === '1';
   } catch {
@@ -12,11 +15,18 @@ export const isMuted = (): boolean => {
   }
 };
 
+/** Mute or unmute everything at once, including sounds that are already playing. */
 export const setMuted = (m: boolean) => {
+  memMuted = m;
   try {
     window.localStorage.setItem(MUTE_KEY, m ? '1' : '0');
   } catch {
-    /* ignore */
+    /* storage unavailable: the in-memory flag still works this session */
+  }
+  if (shared && bus) {
+    bus.gain.cancelScheduledValues(shared.currentTime);
+    bus.gain.setTargetAtTime(m ? 0 : 1, shared.currentTime, 0.015);
+    if (!m && shared.state === 'suspended') void shared.resume();
   }
 };
 
@@ -50,6 +60,20 @@ const getCtx = (): AudioContext | null => {
   }
 };
 
+/**
+ * Every sound goes through this one gain node, so the mute button silences or
+ * restores all of them together, including the engine and pen while they play.
+ */
+let bus: GainNode | null = null;
+const out = (ctx: AudioContext): AudioNode => {
+  if (!bus) {
+    bus = ctx.createGain();
+    bus.gain.value = isMuted() ? 0 : 1;
+    bus.connect(ctx.destination);
+  }
+  return bus;
+};
+
 /** Call from a click handler so mobile browsers allow sound. */
 export const unlockAudio = () => {
   const ctx = getCtx();
@@ -69,12 +93,12 @@ export class EngineSound {
   }
 
   start() {
-    if (isMuted()) return;
+    // Runs even when muted (silently, through the master gain) so unmuting mid-race brings it back.
     const ctx = getCtx();
     if (!ctx) return;
     const master = ctx.createGain();
     master.gain.value = 0.0001;
-    master.connect(ctx.destination);
+    master.connect(out(ctx));
     const engineGain = ctx.createGain();
     engineGain.gain.value = 0.5;
     const shaper = ctx.createWaveShaper();
@@ -188,7 +212,7 @@ export const beep = (freq: number, dur = 0.14, vol = 0.18) => {
   o.frequency.value = freq;
   g.gain.value = vol;
   g.gain.setTargetAtTime(0.0001, ctx.currentTime + dur * 0.6, 0.03);
-  o.connect(g).connect(ctx.destination);
+  o.connect(g).connect(out(ctx));
   o.start();
   o.stop(ctx.currentTime + dur + 0.1);
 };
@@ -211,7 +235,7 @@ export class PenSound {
   private filter: BiquadFilterNode | null = null;
 
   start() {
-    if (this.src || isMuted()) return;
+    if (this.src) return;
     const ctx = getCtx();
     if (!ctx) return;
     try {
@@ -233,7 +257,7 @@ export class PenSound {
       filter.Q.value = 0.9;
       const gain = ctx.createGain();
       gain.gain.value = 0;
-      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.connect(filter).connect(gain).connect(out(ctx));
       src.start();
       this.src = src;
       this.gain = gain;
@@ -282,7 +306,7 @@ export const thump = (vol = 0.35) => {
     o.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.16);
     g.gain.setValueAtTime(vol, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22);
-    o.connect(g).connect(ctx.destination);
+    o.connect(g).connect(out(ctx));
     o.start();
     o.stop(ctx.currentTime + 0.25);
   } catch {
