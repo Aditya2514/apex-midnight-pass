@@ -66,7 +66,7 @@ export const CARS: Record<CarId, Car> = {
   },
   proto: {
     id: 'proto',
-    name: 'Prototype',
+    name: 'Le Mans Prototype',
     blurb: 'Huge downforce: fast corners are nearly flat out. Brake impossibly late.',
     mass: 950,
     power: 480000,

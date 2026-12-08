@@ -135,7 +135,7 @@ export const Week = ({ data, currentKey, onPlay }: { data: ArchiveResponse | nul
               <span className="block text-sm font-bold leading-snug clamp-2">
                 {d.day === data.today ? 'Today' : prettyDay(d.day)} · {d.name}
               </span>
-              <span className="flex gap-1.5 mt-1 items-center">
+              <span className="flex flex-wrap gap-x-1.5 gap-y-1 mt-1 items-center">
                 <ConditionsPills c={{ car: d.car, wet: d.wet }} />
                 <span className="text-[11px]" style={{ color: 'var(--muted)' }}>
                   {d.difficulty} · {d.racers} raced
@@ -178,7 +178,7 @@ const EntryRow = ({ e, today, onPlay, onLike }: { e: CommunityEntry; today: stri
         <span className="block text-[12px] truncate" style={{ color: 'var(--muted)' }}>
           {e.mine ? 'Your track' : `by u/${e.author}`} · {e.racers} raced{e.day !== today ? ' · yesterday' : ''}
         </span>
-        <span className="flex gap-1.5 mt-1 items-center">
+        <span className="flex flex-wrap gap-x-1.5 gap-y-1 mt-1 items-center">
           <ConditionsPills c={e.conditions} />
           {e.myMedal && <MedalBadge medal={e.myMedal} size={15} />}
         </span>

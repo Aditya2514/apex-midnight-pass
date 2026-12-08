@@ -24,7 +24,7 @@ export const MedalBadge = ({ medal, size = 18 }: { medal: Medal | null; size?: n
 
 export const ConditionsPills = ({ c }: { c: Conditions }) => (
   <>
-    <span className="pill" style={{ color: CARS[c.car].color }}>
+    <span className="pill pill-car" style={{ color: CARS[c.car].color }}>
       {CARS[c.car].name}
     </span>
     {c.wet && (

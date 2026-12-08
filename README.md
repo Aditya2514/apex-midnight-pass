@@ -125,7 +125,7 @@ Coins reward the habits that make the game good: coming back daily and chasing a
 
 | Price | Cars |
 |---|---|
-| free | Factory (the day's own Kart, GT or Prototype) |
+| free | Factory (the day's own Kart, GT or Le Mans Prototype) |
 | 60–100 | Midnight Coupe · Bubble Car · Sakura Kei · Night Courier van · Dune Buggy |
 | 120–180 | Rally Hatch · Pickup Truck · Chrome Roadster · Drift Coupe · Muscle '69 |
 | 200–300 | Tokyo Taxi · Stock Car · Interceptor · Endurance Proto · Open-Wheeler |
@@ -150,16 +150,16 @@ Monday is gentle. The weekend is fiendish. Every car needs a different line, str
 | Monday | Kart | Dry | Gentle |
 | Tuesday | GT | Dry | Gentle |
 | Wednesday | GT | 🌧 Wet | Steady |
-| Thursday | Prototype | Dry | Steady |
+| Thursday | Le Mans Prototype | Dry | Steady |
 | Friday | Kart | 🌧 Wet | Tricky |
-| Saturday | Prototype | Dry | Fiendish |
+| Saturday | Le Mans Prototype | Dry | Fiendish |
 | Sunday | GT | Dry | Fiendish |
 
 | Car | Mass | Power | Tyre μ | Downforce area | What it wants |
 |---|---|---|---|---|---|
 | **Kart** | 165 kg | 16 kW | 1.45 | none | Keep your momentum: smooth, wide arcs |
 | **GT** | 1300 kg | 360 kW | 1.55 | 1.7 m² | Brake straight, turn in wide, clip a late apex |
-| **Prototype** | 950 kg | 480 kW | 1.70 | 4.2 m² | Fast corners are nearly flat out; brake impossibly late |
+| **Le Mans Prototype** | 950 kg | 480 kW | 1.70 | 4.2 m² | Fast corners are nearly flat out; brake impossibly late |
 
 Wet nights cut tyre grip to **62 %**.
 
@@ -198,7 +198,7 @@ $$v_{top} = \sqrt[3]{P / k_{drag}}, \qquad k_{drag} = \tfrac12 \rho\, C_D A$$
 
 The formulas above, with each car's real data from `src/shared/apex.ts`:
 
-| Corner radius | Kart dry / wet | GT dry / wet | Prototype dry / wet |
+| Corner radius | Kart dry / wet | GT dry / wet | Le Mans Prototype dry / wet |
 |---|---|---|---|
 | Tight, 25 m | 68 / 53 km/h | 71 / 56 km/h | 78 / 60 km/h |
 | Medium, 40 m | 86 / 68 km/h | 91 / 71 km/h | 103 / 78 km/h |
@@ -208,7 +208,7 @@ The formulas above, with each car's real data from `src/shared/apex.ts`:
 How to read it:
 - **Kart:** a fast corner is already at its 120 km/h top speed. It has no power to recover lost speed, so momentum lines win.
 - **GT:** huge power, modest grip. Corners cost the most time, so a late apex and an early throttle win.
-- **Prototype:** downforce makes it **25 % faster** than the GT through an 80 m corner. Lines that would be suicidal in the GT are flat out here.
+- **Le Mans Prototype:** downforce makes it **25 % faster** than the GT through an 80 m corner. Lines that would be suicidal in the GT are flat out here.
 - **Rain** takes about 20–30 % off every corner speed: same track, new line.
 
 The unit tests check the simulator against textbook results: steady-state cornering on a circle and the power–drag top speed.

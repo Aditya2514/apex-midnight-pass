@@ -752,3 +752,12 @@ button.pill {
 .speed-skip {
   flex: 1.4;
 }
+
+/* The day's car class: "Le Mans Prototype" is long, so on very narrow cards it
+   wraps onto two lines inside its pill instead of spilling out. */
+.pill-car {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+}
