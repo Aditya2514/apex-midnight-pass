@@ -68,7 +68,7 @@ const HowTo = ({ onClose }: { onClose: () => void }) => (
           While you race: the <b>GRIP</b> circle shows your tyres at work (red = on the limit), the mini-map shows where you are, and the gap shows how you compare with the next medal.
         </p>
         <p className="mt-2">
-          <b>🪙 Coins:</b> today&apos;s race pays for your first finish, your streak and each new medal. Spend them in the garage (tap the coin count) on new paint. Paint only: every car drives the same.
+          <b>🪙 Coins:</b> today&apos;s race pays for your first finish, your streak and each new medal. Spend them in the garage (tap the coin count) on 18 different cars. Looks only: every car drives like today's race car.
         </p>
         <p className="mt-2">Racing tip: wide on entry, clip the inside (the apex), wide on exit.</p>
       </details>

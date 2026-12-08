@@ -14,7 +14,7 @@ Every racing driver learns one idea first: wide on entry, clip the apex, wide on
 - **A week with shape.** The car and the weather change daily (kart, GT, prototype; wet nights), and each needs a different line, straight out of real racing theory.
 - **Five tries, then ghosts.** Your best of five counts. Then the Engineer's line and the top-3 ghosts unlock, and you can race any rival side by side.
 - **Community Grand Prix.** Players draw tracks; the Engineer sets their medals. Yesterday's most-liked track becomes today's Grand Prix, credited to its builder.
-- **Coins and a garage.** Daily races, streaks and new medals pay coins (server-verified, once a day each). Spend them on liveries for your car: Sakura, Tokyo Taxi, Interceptor, and Gold Leaf for Apex drivers. Paint only, so medals stay fair.
+- **Coins and a garage of 18 cars.** Daily races, streaks and new medals pay coins (server-verified, once a day each). Spend them on 18 distinct cars, each its own top-down design (not a recolour), from a Bubble Car and a Tokyo Taxi to an Open-Wheeler and a Jet Car, plus Gold Leaf for Apex drivers. Looks only, so medals stay fair.
 - **Reddit-native.** A feed card with the track outline, verified result comments, streak flair, leaderboards and medal counts.
 
 ## How we built it

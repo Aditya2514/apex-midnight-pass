@@ -655,3 +655,13 @@ button.pill {
 .sheet.garage {
   max-height: 86%;
 }
+/* With 19 cars the garage scrolls: keep the title, coins and close button in view. */
+.garage-head {
+  position: sticky;
+  top: -18px;
+  z-index: 2;
+  margin: -18px -18px 4px;
+  padding: 14px 18px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}

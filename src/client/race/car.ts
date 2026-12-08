@@ -2,7 +2,6 @@
 // live wheels, lights and body motion drawn every frame. World units:
 // 1 unit = 0.5 m. Cars point along +x; +y is the car's right-hand side.
 import type { CarId } from '../../shared/apex';
-import { liveryById } from '../../shared/garage';
 
 type Spec = {
   len: number;
@@ -64,40 +63,8 @@ const PAD = 1.6; // units of padding around the car in the sprite
 
 const sprites = new Map<string, HTMLCanvasElement>();
 
-const rr = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
-  const q = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + q, y);
-  ctx.lineTo(x + w - q, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + q);
-  ctx.lineTo(x + w, y + h - q);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - q, y + h);
-  ctx.lineTo(x + q, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - q);
-  ctx.lineTo(x, y + q);
-  ctx.quadraticCurveTo(x, y, x + q, y);
-  ctx.closePath();
-};
-
-/** Cel shading across the car's width: hard-edged shadow bands, no gradients. */
-const sideShade = (ctx: CanvasRenderingContext2D, wid: number, base: string, dark: string) => {
-  const g = ctx.createLinearGradient(0, -wid / 2, 0, wid / 2);
-  g.addColorStop(0, dark);
-  g.addColorStop(0.17, dark);
-  g.addColorStop(0.17, base);
-  g.addColorStop(0.83, base);
-  g.addColorStop(0.83, dark);
-  g.addColorStop(1, dark);
-  return g;
-};
-
-/** A crisp specular stripe along the roof line (anime highlight). */
-const spine = (ctx: CanvasRenderingContext2D, x0: number, x1: number, w: number, a = 0.45) => {
-  ctx.fillStyle = `rgba(255,255,255,${a * 0.8})`;
-  ctx.fillRect(x0, -w * 0.62, x1 - x0, w * 0.2);
-};
-
-const INK = '#05060c';
+import { INK, rr, sideShade, spine } from './bodies/kit';
+import { BODIES, PAINTS } from './bodies';
 
 /** Wrap a sprite in a solid ink outline by stamping its silhouette around itself. */
 const outline = (src: HTMLCanvasElement, px: number): HTMLCanvasElement => {
@@ -351,8 +318,9 @@ const drawKart = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = 
 
 /** Body sprite (no wheels, no live lights). Cached per car and tint. */
 const spriteFor = (id: CarId, tint?: string, livery?: string): HTMLCanvasElement => {
-  const paint = tint ? undefined : liveryById(livery).paint;
-  const key = `${id}:${tint ?? ''}:${paint ? livery : ''}`;
+  // A garage body replaces the factory body (looks only: the physics car stays the same).
+  const custom = !tint && livery ? BODIES[livery] : undefined;
+  const key = `${id}:${tint ?? ''}:${custom ? livery : ''}`;
   const hit = sprites.get(key);
   if (hit) return hit;
   const s = SPECS[id];
@@ -362,10 +330,13 @@ const spriteFor = (id: CarId, tint?: string, livery?: string): HTMLCanvasElement
   const ctx = cv.getContext('2d');
   if (ctx) {
     ctx.setTransform(PX, 0, 0, PX, cv.width / 2, cv.height / 2);
-    const body = tint ?? paint?.body ?? s.body;
-    const dark = tint ? 'rgba(0,0,0,0.5)' : (paint?.dark ?? s.bodyDark);
-    const accent = paint?.accent ?? s.accent;
-    if (id === 'gt') drawGT(ctx, s, body, dark, accent);
+    const body = tint ?? s.body;
+    const dark = tint ? 'rgba(0,0,0,0.5)' : s.bodyDark;
+    const accent = s.accent;
+    const paint = livery ? PAINTS[livery] : undefined;
+    if (custom && paint) {
+      custom(ctx, { L: s.len, W: s.wid, hx: s.wheelbase / 2, hy: s.track / 2, tl: s.tyreLen, tw: s.tyreWid }, paint);
+    } else if (id === 'gt') drawGT(ctx, s, body, dark, accent);
     else if (id === 'proto') drawProto(ctx, s, body, dark, accent);
     else drawKart(ctx, s, body, dark, accent);
   }

@@ -1,29 +1,58 @@
-// Garage: cosmetic liveries bought with coins. Liveries change how a car looks,
-// never how it drives: physics, medal times and leaderboards are unaffected.
+// Garage: cosmetic car bodies bought with coins. A body changes how your car looks,
+// never how it drives: the day's physics car, medal times and leaderboards are unaffected.
 import type { Medal } from './apex';
 
-export type LiveryId = 'stock' | 'midnight' | 'sakura' | 'lime' | 'chrome' | 'taxi' | 'police' | 'goldleaf';
+export type LiveryId =
+  | 'stock'
+  | 'midnight'
+  | 'bubble'
+  | 'sakura'
+  | 'van'
+  | 'lime'
+  | 'rally'
+  | 'pickup'
+  | 'chrome'
+  | 'drift'
+  | 'muscle'
+  | 'taxi'
+  | 'stockcar'
+  | 'police'
+  | 'lemans'
+  | 'formula'
+  | 'wedge'
+  | 'goldleaf'
+  | 'jetcar';
 
 export type Livery = {
   id: LiveryId;
   name: string;
   blurb: string;
   price: number;
-  /** Body colour, its shaded side, and the stripe/wing accent. Absent for 'stock' (each car's factory paint). */
-  paint?: { body: string; dark: string; accent: string };
   /** Must have earned an Apex medal at least once to buy it. */
   needsApex?: boolean;
 };
 
+/** Cheapest first. 'stock' is the day's own race car (kart, GT or prototype). */
 export const LIVERIES: Livery[] = [
-  { id: 'stock', name: 'Factory', blurb: "Each car's own paint", price: 0 },
-  { id: 'midnight', name: 'Midnight', blurb: 'Navy with amber stripes', price: 60, paint: { body: '#1d2846', dark: '#0a0f1f', accent: '#ffb74d' } },
-  { id: 'sakura', name: 'Sakura', blurb: 'Cherry-blossom pink', price: 80, paint: { body: '#ff9ec7', dark: '#b4527f', accent: '#fff4f8' } },
-  { id: 'lime', name: 'Neon Lime', blurb: 'Seen from orbit', price: 100, paint: { body: '#c6ff3d', dark: '#6a9410', accent: '#111316' } },
-  { id: 'chrome', name: 'Chrome', blurb: 'Mirror finish', price: 150, paint: { body: '#dde4ec', dark: '#5a6470', accent: '#8b95a3' } },
-  { id: 'taxi', name: 'Tokyo Taxi', blurb: 'Yellow cab, late-night fare', price: 200, paint: { body: '#ffd21f', dark: '#a98200', accent: '#16181c' } },
-  { id: 'police', name: 'Interceptor', blurb: 'Black and white, blue stripe', price: 250, paint: { body: '#f2f4f8', dark: '#15181e', accent: '#2a5cff' } },
-  { id: 'goldleaf', name: 'Gold Leaf', blurb: 'For Apex drivers only', price: 400, needsApex: true, paint: { body: '#ffcf4d', dark: '#9a6a10', accent: '#1a1206' } },
+  { id: 'stock', name: 'Factory', blurb: "Today's race car", price: 0 },
+  { id: 'midnight', name: 'Midnight Coupe', blurb: 'Low, sleek fastback', price: 60 },
+  { id: 'bubble', name: 'Bubble Car', blurb: 'Tiny, round, unstoppable', price: 70 },
+  { id: 'sakura', name: 'Sakura Kei', blurb: 'Boxy little city car', price: 80 },
+  { id: 'van', name: 'Night Courier', blurb: 'Deliveries, flat out', price: 90 },
+  { id: 'lime', name: 'Dune Buggy', blurb: 'Roll cage, no roof', price: 100 },
+  { id: 'rally', name: 'Rally Hatch', blurb: 'Light pod and mud flaps', price: 120 },
+  { id: 'pickup', name: 'Pickup Truck', blurb: 'Crate in the back', price: 140 },
+  { id: 'chrome', name: 'Chrome Roadster', blurb: 'Fifties open-top', price: 150 },
+  { id: 'drift', name: 'Drift Coupe', blurb: 'Wide body, big wing', price: 160 },
+  { id: 'muscle', name: "Muscle '69", blurb: 'Long hood, twin stripes', price: 180 },
+  { id: 'taxi', name: 'Tokyo Taxi', blurb: 'Late-night fare', price: 200 },
+  { id: 'stockcar', name: 'Stock Car', blurb: 'Number 42, oval-ready', price: 220 },
+  { id: 'police', name: 'Interceptor', blurb: 'Light bar and push bar', price: 250 },
+  { id: 'lemans', name: 'Endurance Proto', blurb: 'Shark fin, 24-hour look', price: 280 },
+  { id: 'formula', name: 'Open-Wheeler', blurb: 'Wings, halo, bare wheels', price: 300 },
+  { id: 'wedge', name: 'Neon Wedge', blurb: 'All angles, all glow', price: 350 },
+  { id: 'goldleaf', name: 'Gold Leaf', blurb: 'Hypercar for Apex drivers', price: 400, needsApex: true },
+  { id: 'jetcar', name: 'Jet Car', blurb: 'Land-speed streamliner', price: 450 },
 ];
 
 export const liveryById = (id: string | null | undefined): Livery =>
@@ -33,7 +62,7 @@ export const isLiveryId = (id: unknown): id is LiveryId => typeof id === 'string
 
 /** Coins, all awarded by the server for runs it verified itself. Only today's daily race pays. */
 export const COINS = {
-  /** Once ever, on your first recorded race: enough for a first livery on day one. */
+  /** Once ever, on your first recorded race: enough for a first car on day one. */
   welcome: 50,
   /** First recorded run of the day. */
   firstRace: 10,

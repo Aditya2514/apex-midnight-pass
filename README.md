@@ -39,7 +39,7 @@ APEX turns that idea into the whole game.
 - 🏎️ **Physics delivers the verdict.** Grip, braking, power, drag and downforce are simulated. You can't fake a fast line.
 - 🧠 **Beat the Engineer**, a numerical optimiser that drives every track to set the medal times.
 - 🖐️ **Five tries a day.** Your best counts. Then the ghosts unlock and you can duel any rival's line.
-- 🪙 **Earn coins, paint your car.** Daily races and medals pay coins; the garage turns them into liveries. Looks only: the physics never changes.
+- 🪙 **Earn coins, build a garage.** Daily races and medals pay coins; spend them on **18 different cars**, from a bubble car to a jet car. Looks only: the physics never changes.
 
 <p align="center"><img src="docs/media/feed-card.png" alt="The inline feed post on Reddit" width="330"><br><sub>How it looks in the Reddit feed: a live track preview, today's car and weather, and one big button.</sub></p>
 
@@ -119,14 +119,19 @@ Coins reward the habits that make the game good: coming back daily and chasing a
 | Streak bonus | **+2 per streak day**, up to +20 |
 | First Bronze / Silver / Gold / Apex **today** | **+5 / +10 / +20 / +40** (reaching a tier also pays any lower tier not yet paid) |
 
-**Worked example:** a new player's first finish pays 50 + 10 + 2 = **62**, enough for the Midnight livery straight away. Taking Bronze, then Silver later that day, adds 5, then 10. On day 7 of a streak, the first race alone pays 10 + 14 = 24.
+**Worked example:** a new player's first finish pays 50 + 10 + 2 = **62**, enough for the Midnight Coupe straight away. Taking Bronze, then Silver later that day, adds 5, then 10. On day 7 of a streak, the first race alone pays 10 + 14 = 24.
 
-| Livery | Price |
+**18 cars to collect**, each drawn as its own top-down body (not a recolour), cheapest first:
+
+| Price | Cars |
 |---|---|
-| Factory (each car's own paint) | free |
-| Midnight · Sakura · Neon Lime | 60 · 80 · 100 |
-| Chrome · Tokyo Taxi · Interceptor | 150 · 200 · 250 |
-| **Gold Leaf** | 400, and only after you've earned an **Apex** medal |
+| free | Factory (the day's own Kart, GT or Prototype) |
+| 60–100 | Midnight Coupe · Bubble Car · Sakura Kei · Night Courier van · Dune Buggy |
+| 120–180 | Rally Hatch · Pickup Truck · Chrome Roadster · Drift Coupe · Muscle '69 |
+| 200–300 | Tokyo Taxi · Stock Car · Interceptor · Endurance Proto · Open-Wheeler |
+| 350–450 | Neon Wedge · **Gold Leaf** (only after an **Apex** medal) · Jet Car |
+
+A body is drawn over the day's physics car, so a Jet Car on Kart day is exactly as fast as a Bubble Car: same footprint, same wheels, same lap time. The leaderboard only ever measures your line.
 
 Why it can't be gamed:
 - Only **today's daily race** pays. Community tracks and past days don't, so you can't farm coins on an easy track you built yourself.
@@ -358,7 +363,7 @@ src/
 ├─ shared/
 │  ├─ apex.ts              tracks, QSS physics, the Engineer, medals, edge assist
 │  ├─ game.ts              game rules (tries, boards, streaks, community, likes, coins)
-│  ├─ garage.ts            liveries and coin payouts
+│  ├─ garage.ts            the 18 garage cars and coin payouts
 │  ├─ api.ts               typed request/response contracts
 │  ├─ *.test.ts            physics, security, reliability and coin audits
 ├─ server/                 Hono routes, scheduler, triggers, menu, flair, comments
@@ -367,6 +372,7 @@ src/
 │  │  ├─ renderer.ts       chase cam, plan view, drawing input, tension systems
 │  │  ├─ world.ts          street circuit scenery, stands, city, lights
 │  │  ├─ car.ts            cel-shaded car sprites
+│  │  ├─ bodies/           18 garage car bodies on a shared drawing kit
 │  │  └─ audio.ts          synthesized engine, tyres, pen, heartbeat
 │  ├─ screens/             Race, Scores, Tracks, This week, Telemetry, Builder
 │  └─ components/          animated feed card, garage and UI bits

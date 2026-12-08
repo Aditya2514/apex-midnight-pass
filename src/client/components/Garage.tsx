@@ -1,4 +1,4 @@
-// Garage: spend coins on liveries. Purely cosmetic: the physics never changes.
+// Garage: spend coins on car bodies. Looks only: the physics never changes.
 import { useEffect, useRef, useState } from 'react';
 import type { CarId } from '../../shared/apex';
 import type { Wallet } from '../../shared/api';
@@ -62,7 +62,7 @@ export const Garage = ({ wallet, car, onClose, onBuy, onEquip }: Props) => {
   return (
     <div className="sheet-overlay" role="dialog" aria-modal="true" aria-label="Garage" onClick={onClose}>
       <div className="sheet garage" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-2 mb-1">
+        <div className="garage-head flex items-center gap-2 mb-1">
           <div className="wordmark text-2xl">
             <b>GARAGE</b>
           </div>
@@ -74,7 +74,10 @@ export const Garage = ({ wallet, car, onClose, onBuy, onEquip }: Props) => {
           </button>
         </div>
         <p className="text-[13px] mt-1 mb-3" style={{ color: 'var(--muted)' }}>
-          Paint only: every livery drives exactly the same, so medals stay fair.
+          <b style={{ color: 'var(--text)' }}>
+            {wallet.owned.length} of {LIVERIES.length} cars
+          </b>{' '}
+          · Looks only: every car drives exactly like today&apos;s race car, so medals stay fair.
         </p>
         <div className="garage-grid">
           {LIVERIES.map((l) => {
