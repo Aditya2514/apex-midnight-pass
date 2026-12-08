@@ -159,16 +159,37 @@ export const App = () => {
     if (tab === 'tracks') loadCommunity();
   }, [tab, loadCommunity]);
 
-  const open = async (key: string) => {
+  /**
+   * Run a network action once at a time: extra taps while it is in flight are
+   * ignored. If it takes longer than a moment, a loading layer with `msg` covers
+   * the screen (and swallows stray taps) until it finishes.
+   */
+  const [busyMsg, setBusyMsg] = useState<string | null>(null);
+  const inFlight = useRef(new Set<string>());
+  const once = useCallback(async (key: string, msg: string | null, fn: () => Promise<void>) => {
+    if (inFlight.current.has(key)) return;
+    inFlight.current.add(key);
+    const timer = msg ? window.setTimeout(() => setBusyMsg(msg), 200) : 0;
     try {
-      const r = await api.track(key);
-      setCurrent({ track: r.track, me: r.me, stats: r.stats, unlock: r.unlock });
-      setBuilding(false);
-      setTab('race');
-    } catch {
-      toast('Could not open that race');
+      await fn();
+    } finally {
+      window.clearTimeout(timer);
+      inFlight.current.delete(key);
+      if (msg) setBusyMsg(null);
     }
-  };
+  }, []);
+
+  const open = (key: string) =>
+    once('open', 'Loading the race…', async () => {
+      try {
+        const r = await api.track(key);
+        setCurrent({ track: r.track, me: r.me, stats: r.stats, unlock: r.unlock });
+        setBuilding(false);
+        setTab('race');
+      } catch {
+        toast('Could not open that race');
+      }
+    });
 
   const submit = useCallback(
     async (line: number[]): Promise<RunResponse | null> => {
@@ -198,15 +219,7 @@ export const App = () => {
     [current, loggedIn, applyPending]
   );
 
-  if (loading) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        <div className="wordmark text-5xl opacity-70">
-          <b>APEX</b>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <LoadingScreen />;
   if (error || !current) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
@@ -275,7 +288,7 @@ export const App = () => {
         </div>
       </header>
 
-      <main className="flex-1 min-h-0 flex flex-col">
+      <main className="flex-1 min-h-0 flex flex-col relative">
         {building ? (
           <Builder
             remaining={community?.remaining ?? 3}
@@ -320,23 +333,27 @@ export const App = () => {
               setTab('tracks');
               if (loggedIn) setBuilding(true);
             }}
-            onComment={async () => {
-              try {
-                const r = await api.comment(current.track.key);
-                toast(r.message);
-              } catch {
-                toast('Could not post the comment');
-              }
-            }}
-            onFlair={async (on) => {
-              try {
-                const r = await api.flair(on);
-                toast(r.message);
-                if (r.type === 'ok') setStreak((s) => ({ ...s, flairOn: on }));
-              } catch {
-                toast('Could not change flair');
-              }
-            }}
+            onComment={() =>
+              void once('comment', 'Posting your comment…', async () => {
+                try {
+                  const r = await api.comment(current.track.key);
+                  toast(r.message);
+                } catch {
+                  toast('Could not post the comment');
+                }
+              })
+            }
+            onFlair={(on) =>
+              void once('flair', 'Updating your flair…', async () => {
+                try {
+                  const r = await api.flair(on);
+                  toast(r.message);
+                  if (r.type === 'ok') setStreak((s) => ({ ...s, flairOn: on }));
+                } catch {
+                  toast('Could not change flair');
+                }
+              })
+            }
           />
         ) : (
           <div className="flex-1 scroll">
@@ -347,19 +364,21 @@ export const App = () => {
                 streak={streak}
                 loggedIn={loggedIn}
                 unlocked={current.unlock !== null}
-                onRival={async (username) => {
-                  try {
-                    const r = await api.rival(current.track.key, username);
-                    if (!r.ghost) {
-                      toast('That line is not available');
-                      return;
+                onRival={(username) =>
+                  void once('rival', 'Loading their line…', async () => {
+                    try {
+                      const r = await api.rival(current.track.key, username);
+                      if (!r.ghost) {
+                        toast('That line is not available');
+                        return;
+                      }
+                      setRival(r.ghost);
+                      setTab('race');
+                    } catch {
+                      toast('Could not load that line');
                     }
-                    setRival(r.ghost);
-                    setTab('race');
-                  } catch {
-                    toast('Could not load that line');
-                  }
-                }}
+                  })
+                }
               />
             )}
             {tab === 'week' && <Week data={archive} currentKey={current.track.key} onPlay={(k) => void open(k)} />}
@@ -368,11 +387,12 @@ export const App = () => {
                 data={community}
                 onPlay={(k) => void open(k)}
                 onBuild={() => (loggedIn ? setBuilding(true) : showLoginPrompt())}
-                onLike={async (id) => {
+                onLike={(id) => {
                   if (!loggedIn) {
                     showLoginPrompt();
                     return;
                   }
+                  void once(`like:${id}`, null, async () => {
                   try {
                     const r = await api.like(id);
                     setCommunity((c) =>
@@ -386,9 +406,16 @@ export const App = () => {
                   } catch {
                     toast('Could not like that');
                   }
+                  });
                 }}
               />
             )}
+          </div>
+        )}
+        {busyMsg && (
+          <div className="busy-overlay" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
+            <span>{busyMsg}</span>
           </div>
         )}
       </main>
@@ -454,6 +481,24 @@ export const App = () => {
           }}
         />
       )}
+    </div>
+  );
+};
+
+/** First load: the logo, a spinner, and a note if the connection is slow. */
+const LoadingScreen = () => {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(t);
+  }, []);
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-4 p-6 text-center" role="status" aria-live="polite">
+      <div className="wordmark text-5xl">
+        <b>APEX</b>
+      </div>
+      <span className="spinner spinner-lg" aria-hidden="true" />
+      <p style={{ color: 'var(--muted)' }}>{slow ? 'Slow connection, still loading tonight’s race…' : 'Loading tonight’s race…'}</p>
     </div>
   );
 };

@@ -116,6 +116,11 @@ export const Race = (p: Props) => {
     canUndo: false,
   });
   const [phase, setPhase] = useState<'plan' | 'running' | 'result'>('plan');
+  /** One race at a time: a double tap on GO / Replay / a duel must not start two runs (or spend two tries). */
+  const runLock = useRef(false);
+  useEffect(() => {
+    if (phase !== 'running') runLock.current = false;
+  }, [phase]);
   if (phase !== 'running' && shownMe !== p.me) setShownMe(p.me);
   useEffect(() => {
     p.onRacing?.(phase === 'running');
@@ -202,7 +207,8 @@ export const Race = (p: Props) => {
 
   const go = useCallback(() => {
     const r = rendRef.current;
-    if (!r) return;
+    if (!r || runLock.current) return;
+    runLock.current = true;
     unlockAudio();
     const raw = fitLine(r.getLine());
     const run = runLine(trackObj, raw, track.conditions);
@@ -266,7 +272,8 @@ export const Race = (p: Props) => {
       })();
     const name = `u/${p.rival.username}`;
     p.onRivalDone();
-    if (!rivalRun || !mine) return;
+    if (!rivalRun || !mine || runLock.current) return;
+    runLock.current = true;
     setPhase('running');
     const duel: Target = { label: name, color: '#ff9ec7', run: rivalRun, duel: true, engineer: track.engineer.time };
     r.startRun(
@@ -294,7 +301,8 @@ export const Race = (p: Props) => {
 
   const replay = () => {
     const r = rendRef.current;
-    if (!r || !last) return;
+    if (!r || !last || runLock.current) return;
+    runLock.current = true;
     setPhase('running');
     const vs = last.vs;
     r.startRun(

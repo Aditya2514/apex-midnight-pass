@@ -665,3 +665,56 @@ button.pill {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+
+/* ---------- Loading feedback ---------- */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 183, 77, 0.25);
+  border-top-color: var(--amber);
+  animation: spin 0.8s linear infinite;
+  flex: none;
+}
+.spinner-lg {
+  width: 34px;
+  height: 34px;
+  border-width: 3.5px;
+}
+.spinner-dark {
+  border-color: rgba(20, 16, 8, 0.25);
+  border-top-color: #1a1206;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Covers the game while something loads: shows progress and swallows stray taps. */
+.busy-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(8, 10, 22, 0.62);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  color: var(--text);
+  font-weight: 700;
+  animation: fade-in 160ms ease-out both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

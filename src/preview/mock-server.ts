@@ -94,8 +94,14 @@ const route = async (method: string, url: URL, body: Record<string, unknown>): P
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   // Test hook (preview only): window.__failApi = { '/api/state': 2 } makes the next 2 calls to that path fail.
-  const fails = (window as unknown as { __failApi?: Record<string, number> }).__failApi;
+  const hooks = window as unknown as { __failApi?: Record<string, number>; __delayApi?: Record<string, number>; __apiCalls?: Record<string, number> };
+  const fails = hooks.__failApi;
   const path = String(input instanceof Request ? input.url : input).replace(/^https?:\/\/[^/]+/, '').split('?')[0] ?? '';
+  // Test hooks (preview only): count calls per path, and optionally delay them.
+  hooks.__apiCalls = hooks.__apiCalls ?? {};
+  hooks.__apiCalls[path] = (hooks.__apiCalls[path] ?? 0) + 1;
+  const delay = hooks.__delayApi?.[path] ?? 0;
+  if (delay > 0) await new Promise((r) => setTimeout(r, delay));
   if (fails && (fails[path] ?? 0) > 0) {
     fails[path] = (fails[path] ?? 0) - 1;
     throw new TypeError('Failed to fetch (preview test hook)');
