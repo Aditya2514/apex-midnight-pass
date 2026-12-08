@@ -41,7 +41,7 @@ const Preview = () => {
           <div className="post">
             <div className="post-top">
               <span className="dot" aria-hidden="true" />
-              <span>r/ApexMidnightPass · posted by the Apex app</span>
+              <span>r/apex_aditya_dev5 · posted by the Apex app</span>
             </div>
             <div className="post-embed">
               <Splash />
