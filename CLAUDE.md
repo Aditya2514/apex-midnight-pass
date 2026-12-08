@@ -12,7 +12,7 @@ Reddit Game of the Day Hackathon entry (Devvit Web). Deadline: Wed 9 Dec 2026, 0
 2. The app name must match in `devvit.json` and `package.json`. It is `apex-aditya` (registered and deployed; test subreddit r/ApexMidnightPass).
 3. `npm install`
 4. `npx devvit login` (opens a browser; the user approves), then `npx devvit whoami`.
-5. `npm run dev` → playtest on an auto-created test subreddit; report the subreddit link to the user. The user tests on their phone, then runs the mod-menu item "APEX: post last 3 days (demo)".
+5. `npm run dev` → playtest on an auto-created test subreddit; report the subreddit link to the user. The user tests on their phone. Do not bulk-post: the first test subreddit (r/ApexMidnightPass) was banned under Rule 2, most likely by spam automation after several quick posts from a new account.
 6. `npm run deploy` (tsc + lint + `devvit upload`).
 7. `npx devvit install r/<test-subreddit> <app-name>` so the subreddit runs the uploaded build.
 8. The user makes the subreddit Public (under 200 members) in Reddit's mod tools; Claude cannot do this from the terminal.

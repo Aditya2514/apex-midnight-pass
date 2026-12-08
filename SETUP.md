@@ -21,7 +21,8 @@ You need **Node 24 or newer**. Check with `node -v`.
    ```bash
    npx devvit playtest YourSubreddit
    ```
-   The install trigger posts today's race. From the subreddit's mod menu you can also run **"APEX: post today's race"** and **"APEX: post last 3 days (demo)"**.
+   The install trigger posts today's race; after that the scheduler posts one race a day. The mod menu's **"APEX: post today's race"** opens today's post (it never duplicates it).
+   Keep posting slow on a new account and subreddit: several posts in quick succession can get a new subreddit banned by Reddit's spam filters (it happened to the first test subreddit). Past days stay playable in the game's **This week** tab without any posts.
 5. Upload and install the uploaded build:
    ```bash
    npm run deploy

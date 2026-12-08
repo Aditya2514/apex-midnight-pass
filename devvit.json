@@ -39,13 +39,6 @@
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-gp"
-      },
-      {
-        "label": "APEX: post last 3 days (demo)",
-        "description": "Backfill recent daily races",
-        "location": "subreddit",
-        "forUserType": "moderator",
-        "endpoint": "/internal/menu/post-backfill"
       }
     ]
   },

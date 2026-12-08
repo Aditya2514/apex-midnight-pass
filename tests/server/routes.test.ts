@@ -32,20 +32,20 @@ const call = async (path: string, init?: RequestInit) => {
 const centre = async () => encodeLine(resample((await game.load(key))!.track.center, 2));
 const posts = () => calls.filter((c) => c[0] === 'post');
 
-test('install trigger posts today once; backfill adds 3 past days without duplicating today', async () => {
+test('install, the mod menu and the scheduler never post today twice', async () => {
   const a = await call('/internal/triggers/on-app-install', { method: 'POST' });
   assert.equal(a.status, 200); assert.equal(a.body.status, 'success');
-  const b = await call('/internal/menu/post-backfill', { method: 'POST' });
-  assert.equal(b.status, 200, JSON.stringify(b.body));
-  const titles = posts().map((p) => p[1]);
-  assert.equal(titles.length, 4, titles.join('\n'));
-  const days = posts().map((p) => p[2].day);
-  assert.deepEqual(days, [today, addDays(today, -3), addDays(today, -2), addDays(today, -1)]);
-  await call('/internal/menu/post-backfill', { method: 'POST' });
+  for (let i = 0; i < 3; i++) {
+    const m = await call('/internal/menu/post-daily', { method: 'POST' });
+    assert.equal(m.status, 200); assert.match(m.body.navigateTo, /comments\/t3_1$/, 'the menu opens the existing post');
+  }
   await call('/internal/triggers/on-app-install', { method: 'POST' });
   await call('/internal/scheduler/daily', { method: 'POST' });
-  assert.equal(posts().filter((p) => p[2].kind === 'daily').length, 4, 'running them again posts nothing new');
-  for (const t of titles) assert.match(t, /^APEX No\. \d+ · .+ · (Kart|GT|Prototype)( · Wet)? · \w{3}, \w{3} \d+$/);
+  const titles = posts().map((p) => p[1]);
+  assert.equal(titles.length, 1, titles.join('\n'));
+  assert.equal(posts()[0][2].day, today);
+  assert.match(titles[0], /^APEX No\. \d+ · .+ · (Kart|GT|Prototype)( · Wet)? · \w{3}, \w{3} \d+$/);
+  assert.equal((await call('/internal/menu/post-backfill', { method: 'POST' })).status, 404, 'the bulk-post menu is gone');
 });
 
 test('logged out: can read, cannot save, gets no wallet', async () => {

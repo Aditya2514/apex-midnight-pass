@@ -270,7 +270,7 @@ sequenceDiagram
 | **Redis** | Tries, best lines, leaderboards, medal counts, streaks, community tracks, likes |
 | **Comments** | One tap posts your **verified** result as a spoiler-free comment |
 | **User flair** | Opt-in streak flair: *🔥 7-day streak* next to your name |
-| **Moderator menu** | Post today's race · post the Grand Prix · backfill the last 3 days |
+| **Moderator menu** | Post (or open) today's race · post the Grand Prix |
 | **Logged-out visitors** | Can play. They're asked to log in only to save a time |
 
 **Community Grand Prix:** anyone can draw a road in the **Tracks** tab and pick the car and weather. The server checks it's raceable, the Engineer sets the medals, and **yesterday's most-liked track becomes today's Grand Prix**, credited to its builder. Track names are generated, so there's no free text to moderate.
