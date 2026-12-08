@@ -13,7 +13,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
   <img alt="Hono" src="https://img.shields.io/badge/Hono-server-E36002?logo=hono&logoColor=white">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-state-DC382D?logo=redis&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/audit-38%20tests%20passing-2ea44f">
+  <img alt="Tests" src="https://img.shields.io/badge/audit-46%20tests%20passing-2ea44f">
   <img alt="Hackathon" src="https://img.shields.io/badge/Reddit-Game%20of%20the%20Day%20Hackathon%202026-ffb74d">
 </p>
 
@@ -39,6 +39,7 @@ APEX turns that idea into the whole game.
 - 🏎️ **Physics delivers the verdict.** Grip, braking, power, drag and downforce are simulated. You can't fake a fast line.
 - 🧠 **Beat the Engineer**, a numerical optimiser that drives every track to set the medal times.
 - 🖐️ **Five tries a day.** Your best counts. Then the ghosts unlock and you can duel any rival's line.
+- 🪙 **Earn coins, paint your car.** Daily races and medals pay coins; the garage turns them into liveries. Looks only: the physics never changes.
 
 <p align="center"><img src="docs/media/feed-card.png" alt="The inline feed post on Reddit" width="330"><br><sub>How it looks in the Reddit feed: a live track preview, today's car and weather, and one big button.</sub></p>
 
@@ -104,6 +105,34 @@ Drawing on a phone is the hardest part of the game, so it borrows the best ideas
 | **Live speed colours** | Telemetry overlays | The line is coloured by predicted speed after you lift. No time is shown, so you still have to race it |
 | **Undo, haptics, pen sound** | Sketching apps | 30 steps of undo, a light buzz when your line starts riding the edge or leaves the road, and a soft pen scratch that follows your speed |
 | **Tremor smoothing** | Stroke stabilisers | A tuned moving average: hand shake costs about 1–3 %, while line choice swings times by 20 %+ |
+
+---
+
+## 🪙 Coins and the garage
+
+Coins reward the habits that make the game good: coming back daily and chasing a better medal. They never buy speed.
+
+| Earn (paid by the server, for runs it verified itself) | Coins |
+|---|---|
+| Welcome bonus, once ever | **+50** |
+| First race of the day | **+10** |
+| Streak bonus | **+2 per streak day**, up to +20 |
+| First Bronze / Silver / Gold / Apex **today** | **+5 / +10 / +20 / +40** (reaching a tier also pays any lower tier not yet paid) |
+
+**Worked example:** a new player's first finish pays 50 + 10 + 2 = **62**, enough for the Midnight livery straight away. Taking Bronze, then Silver later that day, adds 5, then 10. On day 7 of a streak, the first race alone pays 10 + 14 = 24.
+
+| Livery | Price |
+|---|---|
+| Factory (each car's own paint) | free |
+| Midnight · Sakura · Neon Lime | 60 · 80 · 100 |
+| Chrome · Tokyo Taxi · Interceptor | 150 · 200 · 250 |
+| **Gold Leaf** | 400, and only after you've earned an **Apex** medal |
+
+Why it can't be gamed:
+- Only **today's daily race** pays. Community tracks and past days don't, so you can't farm coins on an easy track you built yourself.
+- Each payout is a **once-a-day flag claimed atomically**. Five tries, or five parallel requests, can't pay the same medal twice.
+- Buying **claims ownership, then spends coins atomically**, and rolls both back if you're short. Coins never go negative, and an item is never paid for twice.
+- The coin count in the header **waits until your race finishes** before it updates, so it can't spoil the result.
 
 ---
 
@@ -295,8 +324,8 @@ The idea that holds it together: **the physics and the game rules are written on
 
 | Area | Evidence |
 |---|---|
-| **Audit suite** | **38 tests**, all passing (`npm run test:audit`) |
-| **Security** | Malformed, NaN and memory-bomb lines; key injection and future days; logged-out writes; unlock and rival bypasses; concurrent tries, builds, likes and comments; lock recovery after a Redis error |
+| **Audit suite** | **46 tests**, all passing (`npm run test:audit`) |
+| **Security** | Coin farming, double payouts, overspending and double-buys under parallel requests; malformed, NaN and memory-bomb lines; key injection and future days; logged-out writes; unlock and rival bypasses; concurrent tries, builds, likes and comments; lock recovery after a Redis error |
 | **Reliability** | A full **year** of daily tracks (all valid, all finishable); **3,000 fuzzed lines × 3 cars** with no NaN or throw; client and server times identical; boards consistent over 400 random runs; day rollover and streaks |
 | **Speed** | A verified run takes **0.65 ms** on the server. The Engineer takes ≤ 2.2 s per daily |
 | **Frame rate** | With the CPU slowed 4× to mimic a budget phone: drawing **59–60 fps**, racing **37–50 fps**, adapting as it goes |
@@ -328,9 +357,10 @@ To run it on Reddit (Node 24+, a Reddit account), follow **[SETUP.md](SETUP.md)*
 src/
 ├─ shared/
 │  ├─ apex.ts              tracks, QSS physics, the Engineer, medals, edge assist
-│  ├─ game.ts              game rules (tries, boards, streaks, community, likes)
+│  ├─ game.ts              game rules (tries, boards, streaks, community, likes, coins)
+│  ├─ garage.ts            liveries and coin payouts
 │  ├─ api.ts               typed request/response contracts
-│  ├─ *.test.ts            physics, security and reliability audits
+│  ├─ *.test.ts            physics, security, reliability and coin audits
 ├─ server/                 Hono routes, scheduler, triggers, menu, flair, comments
 ├─ client/
 │  ├─ race/
@@ -339,7 +369,7 @@ src/
 │  │  ├─ car.ts            cel-shaded car sprites
 │  │  └─ audio.ts          synthesized engine, tyres, pen, heartbeat
 │  ├─ screens/             Race, Scores, Tracks, This week, Telemetry, Builder
-│  └─ components/          animated feed card and UI bits
+│  └─ components/          animated feed card, garage and UI bits
 └─ preview/                in-memory server for the standalone preview
 docs/media/                README images
 ```

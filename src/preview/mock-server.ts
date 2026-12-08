@@ -75,6 +75,10 @@ const route = async (method: string, url: URL, body: Record<string, unknown>): P
       return game.build(body as never, ME);
     case '/api/community/like':
       return game.like(String(body.id), ME);
+    case '/api/garage/buy':
+      return game.buy(body.id, ME);
+    case '/api/garage/equip':
+      return game.equip(body.id, ME);
     case '/api/rival':
       return { type: 'rival', ghost: await game.rival(q.get('key') ?? home, q.get('user') ?? '', ME) };
     case '/api/flair':

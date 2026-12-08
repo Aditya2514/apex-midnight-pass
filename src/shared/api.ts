@@ -63,6 +63,15 @@ export type Streak = { current: number; best: number; days: number; flairOn: boo
 
 export type GhostLine = { username: string; time: number; line: number[] };
 
+/** Coins and cosmetic liveries. Coins are awarded only by the server, for runs it verified. */
+export type Wallet = { coins: number; owned: string[]; equipped: string; apexEver: boolean };
+
+/** What one run paid out, for the result screen. */
+export type Reward = { total: number; items: { label: string; coins: number }[] };
+
+export type GarageRequest = { id: string };
+export type GarageResponse = { type: 'garage'; ok: boolean; message: string; wallet: Wallet | null };
+
 export type Unlock = {
   engineerLine: number[];
   ghosts: GhostLine[];
@@ -77,6 +86,7 @@ export type StateResponse = {
   stats: BoardStats;
   streak: Streak;
   unlock: Unlock | null;
+  wallet: Wallet | null;
 };
 
 export type RunRequest = { key: string; line: number[] };
@@ -91,6 +101,9 @@ export type RunResponse = {
   streak: Streak;
   unlock: Unlock | null;
   improved: boolean;
+  wallet: Wallet | null;
+  /** Coins this run earned (present only when it earned some). */
+  reward?: Reward;
 };
 
 export type TrackResponse = {

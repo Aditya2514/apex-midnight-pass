@@ -1,4 +1,4 @@
-import type {
+import type { GarageResponse,
   ArchiveResponse,
   BuildRequest,
   BuildResponse,
@@ -38,6 +38,8 @@ export const api = {
   community: () => get<CommunityResponse>('/api/community'),
   build: (req: BuildRequest) => post<BuildResponse>('/api/community/build', req),
   like: (id: string) => post<LikeResponse>('/api/community/like', { id }),
+  buy: (id: string) => post<GarageResponse>('/api/garage/buy', { id }),
+  equip: (id: string) => post<GarageResponse>('/api/garage/equip', { id }),
   rival: (key: string, username: string) =>
     get<RivalResponse>(`/api/rival?key=${encodeURIComponent(key)}&user=${encodeURIComponent(username)}`),
   flair: (on: boolean) => post<SimpleResponse>('/api/flair', { on }),

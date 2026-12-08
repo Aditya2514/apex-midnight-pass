@@ -1,5 +1,6 @@
 node_modules
 .DS_Store
 dist
-.envdist-preview
+.env
+dist-preview
 *.zip

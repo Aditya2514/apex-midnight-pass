@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { context, showLoginPrompt, showToast } from '@devvit/web/client';
-import type { ArchiveResponse, BoardStats, CommunityResponse, MyDay, RunResponse, StateResponse, Streak, TrackView, Unlock } from '../shared/api';
+import { Garage } from './components/Garage';
+import type { ArchiveResponse, BoardStats, CommunityResponse, MyDay, RunResponse, StateResponse, Streak, TrackView, Unlock, Wallet } from '../shared/api';
 import { api, store } from './lib/api';
 import { Race } from './screens/Race';
 import type { RivalPick } from './screens/Race';
@@ -93,6 +94,16 @@ export const App = () => {
   const [howTo, setHowTo] = useState(() => store.get(HOWTO_KEY) !== '1');
   const [muted, setMutedState] = useState(isMuted);
   const [rival, setRival] = useState<RivalPick>(null);
+  const [wallet, setWallet] = useState<Wallet | null>(null);
+  const [garage, setGarage] = useState(false);
+  /** A run's new wallet waits until the race finishes playing, so the coin count can't spoil the result. */
+  const pendingWallet = useRef<Wallet | null>(null);
+  useEffect(() => {
+    if (!racing && pendingWallet.current) {
+      setWallet(pendingWallet.current);
+      pendingWallet.current = null;
+    }
+  }, [racing]);
   const loggedIn = Boolean(safeUserId());
 
   useEffect(() => {
@@ -102,6 +113,7 @@ export const App = () => {
         setHomeKey(s.track.key);
         setCurrent({ track: s.track, me: s.me, stats: s.stats, unlock: s.unlock });
         setStreak(s.streak);
+        setWallet(s.wallet ?? null);
       })
       .catch((e) => {
         console.error(e);
@@ -140,6 +152,7 @@ export const App = () => {
           setCurrent((c) => (c ? { ...c, me: r.me, stats: r.stats, unlock: r.unlock ?? c.unlock } : c));
           setStreak(r.streak);
         }
+        if (r.wallet) pendingWallet.current = r.wallet;
         return r;
       } catch {
         toast('Could not reach the server: run not saved');
@@ -188,6 +201,17 @@ export const App = () => {
             <span className="pill mr-1 whitespace-nowrap" aria-label={`${streak.current}-day streak`} title={`${streak.current}-day streak`}>
               <span aria-hidden="true">🔥</span> {streak.current}
             </span>
+          )}
+          {wallet && (
+            <button
+              type="button"
+              className="pill mr-1 whitespace-nowrap coin-pill"
+              aria-label={`${wallet.coins} coins: open the garage`}
+              disabled={racing}
+              onClick={() => setGarage(true)}
+            >
+              <span aria-hidden="true">🪙</span> <span className="mono">{wallet.coins}</span>
+            </button>
           )}
           <button
             type="button"
@@ -244,6 +268,8 @@ export const App = () => {
             submit={submit}
             onRacing={setRacing}
             onScores={() => setTab('scores')}
+            livery={wallet?.equipped ?? 'stock'}
+            onGarage={wallet ? () => setGarage(true) : undefined}
             onLogin={() => showLoginPrompt()}
             onTracks={() => {
               setTab('tracks');
@@ -350,6 +376,31 @@ export const App = () => {
         </nav>
       )}
 
+      {garage && wallet && current && (
+        <Garage
+          wallet={wallet}
+          car={current.track.conditions.car}
+          onClose={() => setGarage(false)}
+          onBuy={async (id) => {
+            try {
+              const r = await api.buy(id);
+              if (r.wallet) setWallet(r.wallet);
+              toast(r.message);
+            } catch {
+              toast('Could not reach the garage');
+            }
+          }}
+          onEquip={async (id) => {
+            try {
+              const r = await api.equip(id);
+              if (r.wallet) setWallet(r.wallet);
+              toast(r.message);
+            } catch {
+              toast('Could not reach the garage');
+            }
+          }}
+        />
+      )}
       {howTo && (
         <HowTo
           onClose={() => {

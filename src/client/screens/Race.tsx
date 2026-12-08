@@ -59,6 +59,10 @@ type Props = {
   onFlair: (on: boolean) => void;
   onLogin: () => void;
   onTracks: () => void;
+  /** Equipped cosmetic livery for your car. */
+  livery: string;
+  /** Open the garage (coins and liveries). */
+  onGarage?: (() => void) | undefined;
 };
 
 const GHOST_COLORS = ['#c9a7ff', '#7ef0c0', '#ff9ec7'];
@@ -67,6 +71,11 @@ export const Race = (p: Props) => {
   const { track } = p;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendRef = useRef<RaceRenderer | null>(null);
+  const liveryRef = useRef(p.livery);
+  useEffect(() => {
+    liveryRef.current = p.livery;
+    if (rendRef.current) rendRef.current.livery = p.livery;
+  }, [p.livery]);
   const trackObj = useMemo(() => trackFromView(track), [track]);
   const scenery = useMemo(
     () => buildScenery(trackObj, track.conditions.wet, track.key),
@@ -133,6 +142,7 @@ export const Race = (p: Props) => {
     const cv = canvasRef.current;
     if (!cv) return;
     const r = new RaceRenderer(cv, scenery, track.conditions.car);
+    r.livery = liveryRef.current;
     r.onLine = setLine;
     rendRef.current = r;
     // Restore the line you were working on.
@@ -650,6 +660,23 @@ const ResultSheet = (
                 Log in to save your times
               </button>
             ) : null}
+          </div>
+        )}
+
+        {p.resp?.reward && !p.practice && (
+          <div className="coin-reward panel p-3 mt-3" role="status">
+            <div className="flex items-center gap-2">
+              <span className="coin-pop mono">+{p.resp.reward.total}</span>
+              <span className="coin-icon" aria-hidden="true">🪙</span>
+              <span className="text-[13px]" style={{ color: 'var(--muted)' }}>
+                {p.resp.reward.items.map((i) => `${i.label} +${i.coins}`).join(' · ')}
+              </span>
+            </div>
+            {p.onGarage && p.resp.wallet && (
+              <button type="button" className="btn btn-quiet w-full mt-2" onClick={p.onGarage}>
+                🪙 {p.resp.wallet.coins} · Open the garage →
+              </button>
+            )}
           </div>
         )}
 

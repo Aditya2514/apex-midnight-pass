@@ -66,6 +66,16 @@ api.post('/community/like', async (c) => {
   return r ? c.json(r) : fail(c, 'Log in to like tracks.', 401);
 });
 
+api.post('/garage/buy', async (c) => {
+  const b = await body(c);
+  return c.json(await game.buy(b.id, await who()));
+});
+
+api.post('/garage/equip', async (c) => {
+  const b = await body(c);
+  return c.json(await game.equip(b.id, await who()));
+});
+
 api.get('/rival', async (c) => {
   const ghost = await game.rival(c.req.query('key') ?? postKey(), c.req.query('user') ?? '', await who());
   return c.json({ type: 'rival', ghost });

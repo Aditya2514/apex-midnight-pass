@@ -35,7 +35,11 @@ import type {
   TrackView,
   TryResult,
   Unlock,
+  Wallet,
+  Reward,
+  GarageResponse,
 } from './api';
+import { COINS, LIVERIES, TIER_ORDER, isLiveryId, liveryById } from './garage';
 import { encodeCenter, previewOf, profileOf, trackFromView } from './views';
 
 export type ZMember = { member: string; score: number };
@@ -63,6 +67,8 @@ export interface KV {
 export type Who = { userId?: string | undefined; username?: string | null | undefined };
 
 export const MAX_BUILDS_PER_DAY = 3;
+/** Daily payout flags only need to outlive the day. */
+const PAID_TTL_SECONDS = 3 * 24 * 3600;
 export const BUILD_WIDTH = 42;
 
 const K = {
@@ -83,6 +89,8 @@ const K = {
   ids: 'ids',
   streak: (uid: string) => `streak:${uid}`,
   featured: (day: string) => `featured:${day}`,
+  wallet: (uid: string) => `wallet:${uid}`,
+  paid: (day: string, uid: string) => `paid:${day}:${uid}`,
 };
 
 type Loaded = { view: TrackView; track: Track; cond: Conditions; author?: string; authorId?: string };
@@ -306,14 +314,101 @@ export class Game {
   }
 
   // -------------------------------------------------------------------------
+  // Coins and garage
+  // -------------------------------------------------------------------------
+  async wallet(who: Who): Promise<Wallet | null> {
+    if (!who.userId) return null;
+    const h = (await this.kv.hGetAll(K.wallet(who.userId))) ?? {};
+    const owned = LIVERIES.filter((l) => l.price === 0 || Number(h[`own:${l.id}`] ?? 0) > 0).map((l) => l.id);
+    const eq = h.equipped && owned.includes(h.equipped as never) ? h.equipped : 'stock';
+    return { coins: Math.max(0, Number(h.coins ?? 0)), owned, equipped: eq, apexEver: h.apexEver === '1' };
+  }
+
+  /** Claim a once-a-day payout. Atomic, so parallel runs cannot pay it twice. */
+  private async claim(day: string, uid: string, what: string): Promise<boolean> {
+    const k = K.paid(day, uid);
+    const n = await this.kv.hIncrBy(k, what, 1);
+    await this.kv.expire(k, PAID_TTL_SECONDS);
+    return n === 1;
+  }
+
+  /** Pay coins for a run the server just verified and recorded. Only today's daily race pays. */
+  private async payRun(l: Loaded, uid: string, result: TryResult): Promise<Reward | undefined> {
+    const today = this.today();
+    if (l.view.kind !== 'daily' || l.view.day !== today || !result.ok) return undefined;
+    const items: { label: string; coins: number }[] = [];
+    if (await this.claim(today, uid, 'race')) {
+      if ((await this.kv.hIncrBy(K.wallet(uid), 'welcomed', 1)) === 1) items.push({ label: 'Welcome bonus', coins: COINS.welcome });
+      items.push({ label: 'First race today', coins: COINS.firstRace });
+      const st = await this.kv.hGetAll(K.streak(uid));
+      const days = Number(st?.current ?? 0);
+      const bonus = Math.min(COINS.streakCap, days * COINS.perStreakDay);
+      if (bonus > 0) items.push({ label: `${days}-day streak`, coins: bonus });
+    }
+    const top = result.medal && result.medal !== 'finish' ? TIER_ORDER.indexOf(result.medal) : -1;
+    for (let i = 0; i <= top; i++) {
+      const tier = TIER_ORDER[i];
+      if (tier && (await this.claim(today, uid, tier))) {
+        items.push({ label: `${tier[0]?.toUpperCase()}${tier.slice(1)} today`, coins: COINS.medal[tier] });
+      }
+    }
+    if (result.medal === 'apex') await this.kv.hSet(K.wallet(uid), { apexEver: '1' });
+    const total = items.reduce((a, b) => a + b.coins, 0);
+    if (total <= 0) return undefined;
+    await this.kv.hIncrBy(K.wallet(uid), 'coins', total);
+    return { total, items };
+  }
+
+  /** Buy a livery. Ownership is claimed and coins are spent atomically; either is rolled back on failure. */
+  async buy(id: unknown, who: Who): Promise<GarageResponse> {
+    const uid = who.userId;
+    if (!uid) return { type: 'garage', ok: false, message: 'Log in to use the garage.', wallet: null };
+    if (!isLiveryId(id)) return { type: 'garage', ok: false, message: 'Unknown livery.', wallet: await this.wallet(who) };
+    const lv = liveryById(id);
+    const wk = K.wallet(uid);
+    if (lv.price === 0) return { type: 'garage', ok: true, message: `${lv.name} is free.`, wallet: await this.wallet(who) };
+    if (lv.needsApex && (await this.kv.hGet(wk, 'apexEver')) !== '1') {
+      return { type: 'garage', ok: false, message: 'Earn an Apex medal first.', wallet: await this.wallet(who) };
+    }
+    const own = await this.kv.hIncrBy(wk, `own:${id}`, 1);
+    if (own !== 1) {
+      await this.kv.hIncrBy(wk, `own:${id}`, -1);
+      return { type: 'garage', ok: false, message: `You already own ${lv.name}.`, wallet: await this.wallet(who) };
+    }
+    const left = await this.kv.hIncrBy(wk, 'coins', -lv.price);
+    if (left < 0) {
+      await this.kv.hIncrBy(wk, 'coins', lv.price);
+      await this.kv.hIncrBy(wk, `own:${id}`, -1);
+      return { type: 'garage', ok: false, message: `Not enough coins: ${lv.name} costs ${lv.price}.`, wallet: await this.wallet(who) };
+    }
+    await this.kv.hSet(wk, { equipped: id });
+    return { type: 'garage', ok: true, message: `${lv.name} is yours.`, wallet: await this.wallet(who) };
+  }
+
+  async equip(id: unknown, who: Who): Promise<GarageResponse> {
+    if (!who.userId) return { type: 'garage', ok: false, message: 'Log in to use the garage.', wallet: null };
+    const w = await this.wallet(who);
+    if (!isLiveryId(id) || !w?.owned.includes(id)) {
+      return { type: 'garage', ok: false, message: 'Buy that livery first.', wallet: w };
+    }
+    await this.kv.hSet(K.wallet(who.userId), { equipped: id });
+    return { type: 'garage', ok: true, message: `${liveryById(id).name} equipped.`, wallet: await this.wallet(who) };
+  }
+
+  // -------------------------------------------------------------------------
   // Endpoints
   // -------------------------------------------------------------------------
   async state(key: string, who: Who): Promise<StateResponse | null> {
     const l = await this.load(key);
     if (!l) return null;
     const me = await this.me(l.view, who);
-    const [stats, streak, unlock] = await Promise.all([this.stats(key, who), this.streak(who), this.unlock(l.view, me)]);
-    return { type: 'state', today: this.today(), username: who.username ?? null, track: l.view, me, stats, streak, unlock };
+    const [stats, streak, unlock, wallet] = await Promise.all([
+      this.stats(key, who),
+      this.streak(who),
+      this.unlock(l.view, me),
+      this.wallet(who),
+    ]);
+    return { type: 'state', today: this.today(), username: who.username ?? null, track: l.view, me, stats, streak, unlock, wallet };
   }
 
   async track(key: string, who: Who): Promise<TrackResponse | null> {
@@ -366,6 +461,7 @@ export class Game {
         streak: await this.streak(who),
         unlock: await this.unlock(l.view, me),
         improved: false,
+        wallet: await this.wallet(who),
       };
     };
     const pts = decodeLine(rawLine);
@@ -428,6 +524,7 @@ export class Game {
       }
       if (l.view.kind === 'daily' && l.view.day === this.today()) await this.bumpStreak(uid);
     }
+    const reward = await this.payRun(l, uid, result);
     const me = await this.me(l.view, who);
     return {
       type: 'run',
@@ -438,6 +535,8 @@ export class Game {
       streak: await this.streak(who),
       unlock: await this.unlock(l.view, me),
       improved,
+      wallet: await this.wallet(who),
+      ...(reward ? { reward } : {}),
     };
   }
 

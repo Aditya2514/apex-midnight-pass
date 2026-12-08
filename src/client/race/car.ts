@@ -2,6 +2,7 @@
 // live wheels, lights and body motion drawn every frame. World units:
 // 1 unit = 0.5 m. Cars point along +x; +y is the car's right-hand side.
 import type { CarId } from '../../shared/apex';
+import { liveryById } from '../../shared/garage';
 
 type Spec = {
   len: number;
@@ -117,7 +118,7 @@ const outline = (src: HTMLCanvasElement, px: number): HTMLCanvasElement => {
   return out;
 };
 
-const drawGT = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.bodyDark) => {
+const drawGT = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.bodyDark, accent = s.accent) => {
   const L = s.len;
   const W = s.wid;
   // Body outline: tapered nose, wide rear haunches.
@@ -140,7 +141,7 @@ const drawGT = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.
   ctx.save();
   ctx.clip();
   // Livery: twin racing stripes.
-  ctx.fillStyle = s.accent;
+  ctx.fillStyle = accent;
   ctx.fillRect(-L / 2, -0.55, L, 0.34);
   ctx.fillRect(-L / 2, 0.21, L, 0.34);
   spine(ctx, -L / 2, L / 2, W * 0.42, 0.35);
@@ -197,7 +198,7 @@ const drawGT = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.
   ctx.fillStyle = '#16191e';
   rr(ctx, -L / 2 - 0.25, -W * 0.48, 0.8, W * 0.96, 0.15);
   ctx.fill();
-  ctx.fillStyle = s.accent;
+  ctx.fillStyle = accent;
   ctx.fillRect(-L / 2 - 0.3, -W * 0.5, 0.95, 0.18);
   ctx.fillRect(-L / 2 - 0.3, W * 0.5 - 0.18, 0.95, 0.18);
   // Headlight housings (lit parts are drawn live)
@@ -212,7 +213,7 @@ const drawGT = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.
   }
 };
 
-const drawProto = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.bodyDark) => {
+const drawProto = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.bodyDark, accent = s.accent) => {
   const L = s.len;
   const W = s.wid;
   // Front splitter
@@ -240,7 +241,7 @@ const drawProto = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark =
   ctx.stroke();
   ctx.save();
   ctx.clip();
-  ctx.fillStyle = s.accent;
+  ctx.fillStyle = accent;
   ctx.beginPath();
   ctx.moveTo(L / 2, -0.3);
   ctx.lineTo(-L / 2, -1.2);
@@ -287,7 +288,7 @@ const drawProto = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark =
   ctx.fillText('24', -L * 0.36 + 0.55, W * 0.12 + 0.37);
 };
 
-const drawKart = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.bodyDark) => {
+const drawKart = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = s.bodyDark, accent = s.accent) => {
   const L = s.len;
   const W = s.wid;
   // Chassis tubes
@@ -324,7 +325,7 @@ const drawKart = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = 
   ctx.fill();
   const hg = ctx.createRadialGradient(-L * 0.12 + 0.12, -0.12, 0.05, -L * 0.12, 0, 0.5);
   hg.addColorStop(0, '#ffffff');
-  hg.addColorStop(0.4, s.accent === '#16181c' ? '#e34234' : s.accent);
+  hg.addColorStop(0.4, accent === '#16181c' ? '#e34234' : accent);
   hg.addColorStop(1, '#7a1510');
   ctx.fillStyle = hg;
   ctx.beginPath();
@@ -349,8 +350,9 @@ const drawKart = (ctx: CanvasRenderingContext2D, s: Spec, body = s.body, dark = 
 };
 
 /** Body sprite (no wheels, no live lights). Cached per car and tint. */
-const spriteFor = (id: CarId, tint?: string): HTMLCanvasElement => {
-  const key = `${id}:${tint ?? ''}`;
+const spriteFor = (id: CarId, tint?: string, livery?: string): HTMLCanvasElement => {
+  const paint = tint ? undefined : liveryById(livery).paint;
+  const key = `${id}:${tint ?? ''}:${paint ? livery : ''}`;
   const hit = sprites.get(key);
   if (hit) return hit;
   const s = SPECS[id];
@@ -360,9 +362,12 @@ const spriteFor = (id: CarId, tint?: string): HTMLCanvasElement => {
   const ctx = cv.getContext('2d');
   if (ctx) {
     ctx.setTransform(PX, 0, 0, PX, cv.width / 2, cv.height / 2);
-    if (id === 'gt') drawGT(ctx, s, tint ?? s.body, tint ? 'rgba(0,0,0,0.5)' : s.bodyDark);
-    else if (id === 'proto') drawProto(ctx, s, tint ?? s.body, tint ? 'rgba(0,0,0,0.5)' : s.bodyDark);
-    else drawKart(ctx, s, tint ?? s.body, tint ? 'rgba(0,0,0,0.5)' : s.bodyDark);
+    const body = tint ?? paint?.body ?? s.body;
+    const dark = tint ? 'rgba(0,0,0,0.5)' : (paint?.dark ?? s.bodyDark);
+    const accent = paint?.accent ?? s.accent;
+    if (id === 'gt') drawGT(ctx, s, body, dark, accent);
+    else if (id === 'proto') drawProto(ctx, s, body, dark, accent);
+    else drawKart(ctx, s, body, dark, accent);
   }
   const done = tint ? cv : outline(cv, PX * 0.17);
   sprites.set(key, done);
@@ -411,6 +416,8 @@ export type CarState = {
   bump: number;
   ghost?: boolean;
   tint?: string;
+  /** Cosmetic livery id (player car only). */
+  livery?: string;
 };
 
 const drawTyre = (ctx: CanvasRenderingContext2D, s: Spec, st: CarState, front: boolean) => {
@@ -493,7 +500,7 @@ export const wheelPoints = (id: CarId, st: { x: number; y: number; heading: numb
 
 export const drawCar = (ctx: CanvasRenderingContext2D, id: CarId, st: CarState) => {
   const s = SPECS[id];
-  const spr = spriteFor(id, st.ghost ? st.tint : undefined);
+  const spr = spriteFor(id, st.ghost ? st.tint : undefined, st.ghost ? undefined : st.livery);
   ctx.save();
   ctx.translate(st.x, st.y);
   ctx.rotate(st.heading + st.slip);
@@ -554,3 +561,6 @@ export const drawCar = (ctx: CanvasRenderingContext2D, id: CarId, st: CarState) 
   ctx.restore();
   ctx.restore();
 };
+
+/** A car's body sprite in a livery, for UI previews (garage cards). */
+export const liverySprite = (id: CarId, livery: string): HTMLCanvasElement => spriteFor(id, undefined, livery);

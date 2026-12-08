@@ -18,5 +18,5 @@ Reddit Game of the Day Hackathon entry (Devvit Web). Deadline: Wed 9 Dec 2026, 0
 8. The user makes the subreddit Public (under 200 members) in Reddit's mod tools; Claude cannot do this from the terminal.
 
 ## Checks
-- `npm run test:types`, `npm run lint`, `npm run test:audit` (38 tests must pass).
+- `npm run test:types`, `npm run lint`, `npm run test:audit` (46 tests must pass).
 - If a step fails, show the full error and fix the cause; don't retry blindly.

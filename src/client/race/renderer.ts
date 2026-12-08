@@ -266,6 +266,8 @@ export class RaceRenderer {
   private planCache: HTMLCanvasElement | null = null;
   private sc: Scenery;
   private car: CarId;
+  /** Cosmetic paint for your car (never affects physics). */
+  livery = 'stock';
   private dpr = 1;
   /** Highest backing-store density; lowered automatically if frames run slow. */
   private dprCap = RaceRenderer.savedCap();
@@ -1552,6 +1554,7 @@ export class RaceRenderer {
       brake: D.crash ? 1 : st.ax < -2 ? Math.min(1, -st.ax / 15) : 0,
       heat: D.heat,
       bump: Math.sin(R.clock * 45) * D.bump,
+      livery: this.livery,
     });
     this.drawParticles(ctx, true);
 
