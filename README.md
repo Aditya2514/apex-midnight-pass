@@ -1,35 +1,13 @@
-<p align="center">
-  <img src="docs/media/banner.png" alt="APEX: Midnight Pass. Draw the racing line. Real physics decides." width="100%">
-</p>
+![APEX: Midnight Pass. Draw the racing line. Real physics decides.](https://raw.githubusercontent.com/Aditya2514/apex-midnight-pass/main/docs/media/banner.png)
 
-<p align="center">
-  <a href="https://www.reddit.com/r/apex_aditya_dev5/"><img alt="Play on Reddit" src="https://img.shields.io/badge/PLAY%20ON%20REDDIT-r%2Fapex__aditya__dev5-FF4500?style=for-the-badge&logo=reddit&logoColor=white"></a>
-  <a href="https://developers.reddit.com/apps/apex-aditya"><img alt="App listing" src="https://img.shields.io/badge/Devvit%20app-apex--aditya-1f2340?style=for-the-badge"></a>
-</p>
+[![Play on Reddit](https://img.shields.io/badge/PLAY%20ON%20REDDIT-r%2Fapex__aditya__dev5-FF4500?style=for-the-badge&logo=reddit&logoColor=white)](https://www.reddit.com/r/apex_aditya_dev5/) [![App listing](https://img.shields.io/badge/Devvit%20app-apex--aditya-1f2340?style=for-the-badge)](https://developers.reddit.com/apps/apex-aditya)
 
-<p align="center">
-  <img alt="Devvit Web" src="https://img.shields.io/badge/Devvit-Web-FF4500?logo=reddit&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
-  <img alt="Hono" src="https://img.shields.io/badge/Hono-server-E36002?logo=hono&logoColor=white">
-  <img alt="Redis" src="https://img.shields.io/badge/Redis-state-DC382D?logo=redis&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-70%20passing-2ea44f">
-  <img alt="Hackathon" src="https://img.shields.io/badge/Reddit-Game%20of%20the%20Day%20Hackathon%202026-ffb74d">
-</p>
+![Devvit Web](https://img.shields.io/badge/Devvit-Web-FF4500?logo=reddit&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white) ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Hono](https://img.shields.io/badge/Hono-server-E36002?logo=hono&logoColor=white) ![Redis](https://img.shields.io/badge/Redis-state-DC382D?logo=redis&logoColor=white) ![Tests](https://img.shields.io/badge/tests-70%20passing-2ea44f) ![Hackathon](https://img.shields.io/badge/Reddit-Game%20of%20the%20Day%20Hackathon%202026-ffb74d)
 
-<h3 align="center">You don't steer. You plan.<br>Draw one line through tonight's neon street circuit, hit GO,<br>and a real lap simulator tells you whether you're a racing driver or a passenger.</h3>
+### You don't steer. You plan.
+Draw one line through tonight's neon street circuit, hit GO, and a real lap simulator tells you whether you're a racing driver or a passenger.
 
-<br>
-
-<table>
-<tr>
-<td width="44%" align="center">
-  <img src="docs/media/race.gif" alt="A full race: countdown, chase camera, live gap to the pace car, photo finish, gold medal" width="300">
-  <br><sub><b>One real run</b> (played at 1.4×): GT on <i>Saffron Hairpins</i>. A live gap to the pace car, a step-up to Silver pace,<br>then a photo-finish GOLD at 12.566 against the Engineer's 12.056.</sub>
-</td>
-<td width="56%" valign="top">
-
-### The 10-second pitch
+## The 10-second pitch
 
 Every racing driver learns one idea first: **wide on entry, clip the apex, wide on exit**.
 APEX turns that idea into the whole game.
@@ -39,19 +17,22 @@ APEX turns that idea into the whole game.
 - 🏎️ **Physics delivers the verdict.** Grip, braking, power, drag and downforce are simulated. You can't fake a fast line.
 - 🧠 **Beat the Engineer**, a numerical optimiser that drives every track to set the medal times.
 - 🖐️ **Five tries a day.** Your best counts. Then the ghosts unlock and you can duel any rival's line.
+- ⏩ **Watch at 1×, 2× or 4×**, or skip straight to the result. The time is the same at every speed.
 - 🪙 **Earn coins, build a garage.** Daily races and medals pay coins; spend them on **18 different cars**, from a bubble car to a jet car. Looks only: the physics never changes.
 
-<p align="center"><img src="docs/media/feed-card.png" alt="The inline feed post on Reddit" width="330"><br><sub>How it looks in the Reddit feed: a live track preview, today's car and weather, and one big button.</sub></p>
+![A full race: countdown, chase camera, live gap to the pace car, photo finish, gold medal](https://raw.githubusercontent.com/Aditya2514/apex-midnight-pass/main/docs/media/race.gif)
 
-</td>
-</tr>
-</table>
+*One real run (played at 1.4×): GT on Saffron Hairpins. A live gap to the pace car, a step-up to Silver pace, then a photo-finish GOLD at 12.566 against the Engineer's 12.056.*
+
+![The inline feed post on Reddit](https://raw.githubusercontent.com/Aditya2514/apex-midnight-pass/main/docs/media/feed-card.png)
+
+*How it looks in the Reddit feed: a live track preview, today's car and weather, and one big button.*
 
 ---
 
 ## 🏁 How a night plays
 
-<p align="center"><img src="docs/media/loop.png" alt="Draw, read, race, finish, learn" width="100%"></p>
+![Draw, read, race, finish, learn](https://raw.githubusercontent.com/Aditya2514/apex-midnight-pass/main/docs/media/loop.png)
 
 | Step | What you do | What the game does |
 |---|---|---|
@@ -163,7 +144,7 @@ Monday is gentle. The weekend is fiendish. Every car needs a different line, str
 
 Wet nights cut tyre grip to **62 %**.
 
-<p align="center"><img src="docs/media/meta.png" alt="Telemetry, scores, community tracks and the week view" width="100%"></p>
+![Telemetry, scores, community tracks and the week view](https://raw.githubusercontent.com/Aditya2514/apex-midnight-pass/main/docs/media/meta.png)
 
 ---
 
@@ -173,13 +154,13 @@ APEX uses a **quasi-steady-state (QSS) point-mass lap simulation**, the same met
 
 ```mermaid
 flowchart LR
-  A["Your line<br/>(1 m steps)"] --> B["Curvature κ<br/>at every step"]
-  B --> C["Corner speed limit<br/>grip vs downforce"]
-  C --> D["Forward pass<br/>engine + leftover grip"]
-  C --> E["Backward pass<br/>braking + leftover grip"]
+  A["Your line: (1 m steps)"] --> B["Curvature κ: at every step"]
+  B --> C["Corner speed limit: grip vs downforce"]
+  C --> D["Forward pass: engine + leftover grip"]
+  C --> E["Backward pass: braking + leftover grip"]
   D --> F["Speed = min of both"]
   E --> F
-  F --> G["Lap time<br/>Σ ds / v"]
+  F --> G["Lap time: Σ ds / v"]
 ```
 
 **1 · Corner speed.** Sideways grip must hold the car on the arc, and downforce adds grip as speed rises:
@@ -221,10 +202,10 @@ Every track has a benchmark line found by a **multi-resolution optimiser**. It u
 
 ```mermaid
 flowchart LR
-  S["Centre line"] --> A["Coarse search<br/>stations every 24 m"]
-  A --> B["Refine<br/>every 12 m"]
-  B --> C["Polish<br/>every 6 m"]
-  C --> E["Engineer's line<br/>→ medal times"]
+  S["Centre line"] --> A["Coarse search: stations every 24 m"]
+  A --> B["Refine: every 12 m"]
+  B --> C["Polish: every 6 m"]
+  C --> E["Engineer's line: → medal times"]
 ```
 
 - Our first optimiser got stuck only **3 %** faster than the centre line. The coarse-to-fine search finds lines **12–27 %** faster in our tests, which is what makes the medals mean something.
@@ -288,20 +269,20 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   subgraph Client["Client · React 19 + Canvas 2D"]
-    UI["Screens<br/>Race · Scores · Tracks · This week"]
-    RND["Race renderer<br/>chase cam · neon city · crowd · fireworks"]
-    AUD["Web Audio<br/>engine · tyres · pen · heartbeat"]
+    UI["Screens: Race · Scores · Tracks · This week"]
+    RND["Race renderer: chase cam · neon city · crowd · fireworks"]
+    AUD["Web Audio: engine · tyres · pen · heartbeat"]
   end
   subgraph Shared["src/shared · zero dependencies"]
-    ENG["apex.ts<br/>tracks · physics · Engineer · medals"]
-    GAME["game.ts<br/>game rules over a Redis-like interface"]
+    ENG["apex.ts: tracks · physics · Engineer · medals"]
+    GAME["game.ts: game rules over a Redis-like interface"]
   end
   subgraph Server["Devvit server · Hono"]
     API["/api routes"]
     JOBS["Scheduler · triggers · mod menu"]
   end
   RED[("Redis")]
-  PREV["Standalone preview<br/>in-memory store"]
+  PREV["Standalone preview: in-memory store"]
   UI --> API
   RND --> ENG
   API --> GAME --> ENG
@@ -312,8 +293,7 @@ flowchart TB
 
 The idea that holds it together: **the physics and the game rules are written once.** The browser previews your line with the same `apex.ts` the server uses to verify it, so client and server times are identical (and tested to be). The game rules in `game.ts` are written against a tiny Redis-like interface. The Devvit server plugs in real Redis, and the standalone preview plugs in an in-memory store. **What we play-tested is what ships.**
 
-<details>
-<summary><b>Renderer details</b> (click to open)</summary>
+### Renderer details
 
 - **Touge-anime look:** ink outlines and cel shading baked into the car sprites, manga speed lines.
 - **A full night street circuit:** grandstands with a live crowd wave and camera flashes, pit garages, scrolling LED boards, floodlights, and a TV-helicopter searchlight sweeping the track.
@@ -322,7 +302,6 @@ The idea that holds it together: **the physics and the game rules are written on
 - **HUD:** live gap, a g-meter with a GRIP-LIMIT ring, and a mini-map of the whole track.
 - **Adaptive quality:** the pixel ratio steps 2 → 1.5 → 1.2 → 1, then a *lite* tier, and the choice is remembered per device.
 - **Sprites painted once** (stands, pits, LED text). No `shadowBlur` in the hot path.
-</details>
 
 ---
 
@@ -360,8 +339,7 @@ To run it on Reddit (Node 24+, a Reddit account), follow **[SETUP.md](SETUP.md)*
 
 > ⚠️ Never run `npm run launch` for the hackathon build. It submits the app for public review.
 
-<details>
-<summary><b>Repository map</b></summary>
+### Repository map
 
 ```text
 src/
@@ -384,7 +362,6 @@ src/
 └─ preview/                in-memory server for the standalone preview
 docs/media/                README images
 ```
-</details>
 
 ---
 
@@ -397,8 +374,7 @@ docs/media/                README images
 
 ---
 
-<p align="center">
-  Built solo by <b>Aditya</b> for Reddit's <b>Game of the Day Hackathon 2026</b> on Devvit Web.<br>
-  Started from Reddit's Devvit React template (BSD-3-Clause, see <a href="LICENSE">LICENSE</a>).<br><br>
-  <i>Wide on entry. Clip the apex. Wide on exit. See you on tonight's grid.</i> 🏁
-</p>
+Built solo by **Aditya** for Reddit's **Game of the Day Hackathon 2026** on Devvit Web.
+Started from Reddit's Devvit React template (BSD-3-Clause, see [LICENSE](LICENSE)).
+
+*Wide on entry. Clip the apex. Wide on exit. See you on tonight's grid.* 🏁
