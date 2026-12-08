@@ -15,7 +15,7 @@
     "test:types": "tsc --build",
     "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test src/shared/apex.test.ts",
     "preview": "vite build -c preview.config.ts",
-    "test:audit": "tsx --test src/shared/apex.test.ts src/shared/security.test.ts src/shared/reliability.test.ts src/shared/coins.test.ts src/shared/economy.test.ts src/shared/share.test.ts",
+    "test:audit": "tsx --test src/shared/apex.test.ts src/shared/security.test.ts src/shared/reliability.test.ts src/shared/coins.test.ts src/shared/economy.test.ts src/shared/share.test.ts src/shared/loupe.test.ts",
     "test:server": "tsx --tsconfig tests/server/tsconfig.json --test --test-concurrency=1 tests/server/routes.test.ts tests/server/fuzz.test.ts"
   },
   "engines": {

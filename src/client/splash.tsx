@@ -1,3 +1,4 @@
+import './lib/polyfills';
 import './index.css';
 
 import { StrictMode } from 'react';

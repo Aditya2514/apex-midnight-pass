@@ -1,4 +1,6 @@
 // Apex race renderer: planning view (draw your line), chase-cam run, review.
+import { chooseLoupeCorner, loupeCorners } from './loupe';
+import type { Corner } from './loupe';
 import {
   CAR_HALF_WIDTH,
   CARS,
@@ -1042,6 +1044,30 @@ export class RaceRenderer {
   }
 
   private penHint = -1;
+  /** Where the AHEAD window sits (device px), its corner, and where it is gliding to. */
+  private loupeAt: { x: number; y: number } | null = null;
+  private loupeCorner: Corner | '' = '';
+
+  /**
+   * Choose the AHEAD window's corner. On a phone the hand lies *below* the
+   * fingertip, so the window must avoid the fingertip itself and the band under
+   * it. Preference: top corner away from the finger, the other top corner,
+   * bottom-left (clear of a right hand), bottom-right last. The window only
+   * moves when its corner becomes covered (no flicker), and glides there.
+   */
+  private placeLoupe(pen: { x: number; y: number }, W: number): { x: number; y: number } {
+    const dpr = this.dpr;
+    const corners = loupeCorners(this.canvas.width, this.canvas.height, W, dpr);
+    this.loupeCorner = chooseLoupeCorner(pen, this.canvas.width, this.canvas.height, W, dpr, this.loupeCorner);
+    const m = 8 * dpr;
+    const target = corners[this.loupeCorner] ?? { x: m, y: m };
+    if (!this.loupeAt) this.loupeAt = { ...target };
+    // Glide: fast enough to get out of the way, smooth enough to follow by eye.
+    this.loupeAt.x += (target.x - this.loupeAt.x) * 0.35;
+    this.loupeAt.y += (target.y - this.loupeAt.y) * 0.35;
+    if (Math.abs(target.x - this.loupeAt.x) < 0.5 && Math.abs(target.y - this.loupeAt.y) < 0.5) this.loupeAt = { ...target };
+    return { x: Math.round(this.loupeAt.x), y: Math.round(this.loupeAt.y) };
+  }
 
   /**
    * The look-ahead window. A finger hides the road it is about to draw on, so
@@ -1060,13 +1086,10 @@ export class RaceRenderer {
     this.penHint = pr.i;
     const ahead = t.center[Math.min(t.center.length - 1, pr.i + 32)] as Pt;
     const focus = { x: p.x + (ahead.x - p.x) * 0.55, y: p.y + (ahead.y - p.y) * 0.55 };
-    // Window: about 44% of the canvas width, in the top corner away from the finger
+    // Window: about 44% of the canvas width, in a corner the hand cannot cover.
     const W = Math.min(190, this.w * 0.46) * dpr;
     const pen = toScreen(p);
-    const left = pen.x > this.canvas.width / 2;
-    const top = pen.y > this.canvas.height * 0.42;
-    const wx = left ? 8 * dpr : this.canvas.width - W - 8 * dpr;
-    const wy = top ? 8 * dpr : this.canvas.height - W - 64 * dpr;
+    const { x: wx, y: wy } = this.placeLoupe(pen, W);
     // Magnify so the window spans ~62 world units (a road and a half)
     const mag = Math.max(1.5, Math.min(3.2, W / (62 * s * dpr)));
     const f = toScreen(focus);

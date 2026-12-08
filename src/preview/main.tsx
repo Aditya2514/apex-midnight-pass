@@ -1,3 +1,4 @@
+import '../client/lib/polyfills';
 import './mock-server';
 import '../client/index.css';
 import './preview.css';
