@@ -321,7 +321,9 @@ export class Game {
     const h = (await this.kv.hGetAll(K.wallet(who.userId))) ?? {};
     const owned = LIVERIES.filter((l) => l.price === 0 || Number(h[`own:${l.id}`] ?? 0) > 0).map((l) => l.id);
     const eq = h.equipped && owned.includes(h.equipped as never) ? h.equipped : 'stock';
-    return { coins: Math.max(0, Number(h.coins ?? 0)), owned, equipped: eq, apexEver: h.apexEver === '1' };
+    const n = Number(h.coins ?? 0);
+    const coins = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+    return { coins, owned, equipped: eq, apexEver: h.apexEver === '1' };
   }
 
   /** Claim a once-a-day payout. Atomic, so parallel runs cannot pay it twice. */

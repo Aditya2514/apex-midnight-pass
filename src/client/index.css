@@ -651,3 +651,7 @@ button.pill {
     animation: none;
   }
 }
+/* Leave a strip of the game visible above the garage, so a tap outside closes it. */
+.sheet.garage {
+  max-height: 86%;
+}

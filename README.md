@@ -13,7 +13,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
   <img alt="Hono" src="https://img.shields.io/badge/Hono-server-E36002?logo=hono&logoColor=white">
   <img alt="Redis" src="https://img.shields.io/badge/Redis-state-DC382D?logo=redis&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/audit-46%20tests%20passing-2ea44f">
+  <img alt="Tests" src="https://img.shields.io/badge/audit-53%20tests%20passing-2ea44f">
   <img alt="Hackathon" src="https://img.shields.io/badge/Reddit-Game%20of%20the%20Day%20Hackathon%202026-ffb74d">
 </p>
 
@@ -324,7 +324,7 @@ The idea that holds it together: **the physics and the game rules are written on
 
 | Area | Evidence |
 |---|---|
-| **Audit suite** | **46 tests**, all passing (`npm run test:audit`) |
+| **Audit suite** | **53 tests**, all passing (`npm run test:audit`), including a **30-day economy simulation** (3 seeds) where an independent model must agree with the server to the coin, every day |
 | **Security** | Coin farming, double payouts, overspending and double-buys under parallel requests; malformed, NaN and memory-bomb lines; key injection and future days; logged-out writes; unlock and rival bypasses; concurrent tries, builds, likes and comments; lock recovery after a Redis error |
 | **Reliability** | A full **year** of daily tracks (all valid, all finishable); **3,000 fuzzed lines × 3 cars** with no NaN or throw; client and server times identical; boards consistent over 400 random runs; day rollover and streaks |
 | **Speed** | A verified run takes **0.65 ms** on the server. The Engineer takes ≤ 2.2 s per daily |
@@ -343,7 +343,7 @@ npm install
 
 npm run preview        # standalone playable build in dist-preview/ (no Reddit needed)
 npm run test:unit      # physics + track tests (fast)
-npm run test:audit     # + security and reliability audit (~2 min)
+npm run test:audit     # + security, reliability and economy audit (~5 min)
 ```
 
 To run it on Reddit (Node 24+, a Reddit account), follow **[SETUP.md](SETUP.md)**: `devvit login` → `devvit init --force` → playtest on your own subreddit → `npm run deploy`.

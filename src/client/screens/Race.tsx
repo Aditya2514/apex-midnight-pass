@@ -674,7 +674,7 @@ const ResultSheet = (
             </div>
             {p.onGarage && p.resp.wallet && (
               <button type="button" className="btn btn-quiet w-full mt-2" onClick={p.onGarage}>
-                🪙 {p.resp.wallet.coins} · Open the garage →
+                Spend it in the garage →
               </button>
             )}
           </div>

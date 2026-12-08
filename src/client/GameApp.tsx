@@ -67,6 +67,9 @@ const HowTo = ({ onClose }: { onClose: () => void }) => (
         <p className="mt-2">
           While you race: the <b>GRIP</b> circle shows your tyres at work (red = on the limit), the mini-map shows where you are, and the gap shows how you compare with the next medal.
         </p>
+        <p className="mt-2">
+          <b>🪙 Coins:</b> today&apos;s race pays for your first finish, your streak and each new medal. Spend them in the garage (tap the coin count) on new paint. Paint only: every car drives the same.
+        </p>
         <p className="mt-2">Racing tip: wide on entry, clip the inside (the apex), wide on exit.</p>
       </details>
       <div className="sticky-cta">
@@ -96,14 +99,24 @@ export const App = () => {
   const [rival, setRival] = useState<RivalPick>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [garage, setGarage] = useState(false);
-  /** A run's new wallet waits until the race finishes playing, so the coin count can't spoil the result. */
-  const pendingWallet = useRef<Wallet | null>(null);
+  /**
+   * A run's new coins and streak wait until the race has finished playing, so the
+   * header can't spoil the result. The server may answer before the race ends or,
+   * on a slow connection with fast-forward, after it: both cases are handled.
+   */
+  const racingRef = useRef(false);
+  const pending = useRef<{ wallet?: Wallet; streak?: Streak } | null>(null);
+  const applyPending = useCallback(() => {
+    const p = pending.current;
+    if (!p) return;
+    pending.current = null;
+    if (p.wallet) setWallet(p.wallet);
+    if (p.streak) setStreak(p.streak);
+  }, []);
   useEffect(() => {
-    if (!racing && pendingWallet.current) {
-      setWallet(pendingWallet.current);
-      pendingWallet.current = null;
-    }
-  }, [racing]);
+    racingRef.current = racing;
+    if (!racing) applyPending();
+  }, [racing, applyPending]);
   const loggedIn = Boolean(safeUserId());
 
   useEffect(() => {
@@ -146,20 +159,22 @@ export const App = () => {
     async (line: number[]): Promise<RunResponse | null> => {
       if (!current) return null;
       if (!loggedIn) return null;
+      // GO pressed: the race starts playing now, even if React hasn't rendered it yet.
+      racingRef.current = true;
       try {
         const r = await api.run(current.track.key, line);
         if (r.accepted) {
           setCurrent((c) => (c ? { ...c, me: r.me, stats: r.stats, unlock: r.unlock ?? c.unlock } : c));
-          setStreak(r.streak);
         }
-        if (r.wallet) pendingWallet.current = r.wallet;
+        pending.current = { ...(r.accepted ? { streak: r.streak } : {}), ...(r.wallet ? { wallet: r.wallet } : {}) };
+        if (!racingRef.current) applyPending();
         return r;
       } catch {
         toast('Could not reach the server: run not saved');
         return null;
       }
     },
-    [current, loggedIn]
+    [current, loggedIn, applyPending]
   );
 
   if (loading) {

@@ -36,6 +36,13 @@ type Props = {
 
 export const Garage = ({ wallet, car, onClose, onBuy, onEquip }: Props) => {
   const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const act = async (id: string, f: (id: string) => Promise<void>) => {
     setBusy(id);
     try {
