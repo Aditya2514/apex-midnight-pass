@@ -24,8 +24,8 @@
 <table>
 <tr>
 <td width="44%" align="center">
-  <img src="docs/media/race.gif" alt="A full race: countdown, chase camera, live gap to the pace car, photo finish, gold medal" width="330">
-  <br><sub><b>One real run</b> (played at 1.25×): GT on <i>Saffron Hairpins</i>. A live gap to the pace car, a step-up to Silver pace,<br>then a photo-finish GOLD at 12.566 against the Engineer's 12.056.</sub>
+  <img src="docs/media/race.gif" alt="A full race: countdown, chase camera, live gap to the pace car, photo finish, gold medal" width="300">
+  <br><sub><b>One real run</b> (played at 1.4×): GT on <i>Saffron Hairpins</i>. A live gap to the pace car, a step-up to Silver pace,<br>then a photo-finish GOLD at 12.566 against the Engineer's 12.056.</sub>
 </td>
 <td width="56%" valign="top">
 
