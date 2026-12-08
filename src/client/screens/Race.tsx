@@ -116,6 +116,13 @@ export const Race = (p: Props) => {
     canUndo: false,
   });
   const [phase, setPhase] = useState<'plan' | 'running' | 'result'>('plan');
+  const [speed, setSpeedState] = useState(1);
+  const [skipping, setSkipping] = useState(false);
+  const pickSpeed = (n: number) => {
+    rendRef.current?.setSpeed(n);
+    setSpeedState(n);
+    setSkipping(false);
+  };
   /** One race at a time: a double tap on GO / Replay / a duel must not start two runs (or spend two tries). */
   const runLock = useRef(false);
   useEffect(() => {
@@ -223,6 +230,7 @@ export const Race = (p: Props) => {
     if (bestRun && bestRun.ok)
       runGhosts.unshift({ name: 'Your best', run: bestRun, color: '#9fb4c8' });
     setPhase('running');
+    setSkipping(false);
     const wasLocked = !p.unlock;
     r.startRun(
       run,
@@ -275,6 +283,7 @@ export const Race = (p: Props) => {
     if (!rivalRun || !mine || runLock.current) return;
     runLock.current = true;
     setPhase('running');
+    setSkipping(false);
     const duel: Target = { label: name, color: '#ff9ec7', run: rivalRun, duel: true, engineer: track.engineer.time };
     r.startRun(
       mine,
@@ -304,6 +313,7 @@ export const Race = (p: Props) => {
     if (!r || !last || runLock.current) return;
     runLock.current = true;
     setPhase('running');
+    setSkipping(false);
     const vs = last.vs;
     r.startRun(
       last.run,
@@ -398,13 +408,31 @@ export const Race = (p: Props) => {
         style={{ borderTop: '1px solid var(--line)' }}
       >
         {phase === 'running' ? (
-          <button
-            type="button"
-            className="btn btn-ghost flex-1"
-            onClick={() => rendRef.current?.skipRun()}
-          >
-            <IconForward /> Fast-forward
-          </button>
+          <div className="speed-bar" role="group" aria-label="Playback speed">
+            {[1, 2, 4].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`speed-btn${speed === n && !skipping ? ' on' : ''}`}
+                aria-pressed={speed === n && !skipping}
+                onClick={() => pickSpeed(n)}
+              >
+                {n}×
+              </button>
+            ))}
+            <button
+              type="button"
+              className={`speed-btn speed-skip${skipping ? ' on' : ''}`}
+              aria-pressed={skipping}
+              aria-label="Skip to the finish"
+              onClick={() => {
+                rendRef.current?.skipRun();
+                setSkipping(true);
+              }}
+            >
+              <IconForward /> Skip
+            </button>
+          </div>
         ) : (
           <>
             <button

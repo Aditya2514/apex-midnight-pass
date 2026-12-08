@@ -92,6 +92,7 @@ type RunState = {
   phase: 'countdown' | 'race' | 'finish' | 'crash' | 'outro' | 'done';
   phaseAt: number;
   skip: boolean;
+  speed: number; // playback speed chosen by the player (1, 2 or 4); visual only
   onDone: (r: RunResult) => void;
   engine: EngineSound;
   lights: number;
@@ -329,6 +330,8 @@ export class RaceRenderer {
   private raf = 0;
   private last = 0;
   private reduced = false;
+  /** Playback speed the player picked; kept for the next runs and replays. */
+  private playSpeed = 1;
   private dirty = true;
   private ro: ResizeObserver;
   private listeners: (() => void)[] = [];
@@ -744,6 +747,7 @@ export class RaceRenderer {
       phase: 'countdown',
       phaseAt: 0,
       skip: false,
+      speed: this.playSpeed,
       onDone,
       engine,
       lights: 0,
@@ -782,6 +786,20 @@ export class RaceRenderer {
       R.lights = 4;
       R.phaseAt = R.clock;
     }
+  }
+
+  /** Watch the run at 1x, 2x or 4x. The result is already computed, so this only changes playback. */
+  setSpeed(n: number) {
+    const v = n === 2 || n === 4 ? n : 1;
+    this.playSpeed = v;
+    if (this.run) {
+      this.run.speed = v;
+      this.run.skip = false;
+    }
+  }
+
+  getSpeed(): number {
+    return this.playSpeed;
   }
 
   skipRun() {
@@ -1196,12 +1214,12 @@ export class RaceRenderer {
     }
     if (R.phase === 'race') {
       // Photo finish: within 0.2 s of the target near the flag, time slows down
-      let rate = R.skip ? 8 : 1;
+      let rate = R.skip ? 8 : R.speed;
       if (!R.skip && !this.reduced) {
         const sNow = sampleProgress(res, R.sim);
         if (sNow > this.sc.track.length - 28) {
           const tt = this.targetTimeAt(R, sNow);
-          if (tt !== null && Math.abs(R.sim - tt) < 0.2) rate = 0.45;
+          if (tt !== null && Math.abs(R.sim - tt) < 0.2) rate = 0.45 * R.speed;
         }
       }
       R.sim += dt * rate;
@@ -2417,6 +2435,11 @@ export class RaceRenderer {
       ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
       ctx.fillStyle = 'rgba(242,246,250,0.7)';
       ctx.fillText('FAST-FORWARD', w / 2, 80);
+    } else if (R.speed > 1 && R.phase === 'race') {
+      ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(242,246,250,0.7)';
+      ctx.fillText(`${R.speed}\u00d7 SPEED`, w / 2, 80);
     }
   }
 }

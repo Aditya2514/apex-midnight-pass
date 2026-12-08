@@ -718,3 +718,37 @@ button.pill {
     animation-duration: 2.4s;
   }
 }
+
+/* Playback speed while a run plays: 1x / 2x / 4x / Skip */
+.speed-bar {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+.speed-btn {
+  flex: 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+.speed-btn.on {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-ink);
+}
+.speed-skip {
+  flex: 1.4;
+}
