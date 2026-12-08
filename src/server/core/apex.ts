@@ -28,8 +28,11 @@ const kv: KV = {
 export const game = new Game(kv);
 
 export const who = async (): Promise<Who> => {
-  const username = context.userId ? await reddit.getCurrentUsername() : null;
-  return { userId: context.userId, username: username ?? null };
+  const id: unknown = context.userId;
+  // Only trust well-formed values: a Reddit user id (t2_…) and a text username.
+  if (typeof id !== 'string' || !/^t2_[a-z0-9]{1,20}$/i.test(id)) return { userId: undefined, username: null };
+  const name: unknown = await reddit.getCurrentUsername().catch(() => undefined);
+  return { userId: id, username: typeof name === 'string' && name.length > 0 && name.length <= 40 ? name : null };
 };
 
 /** The race this post shows. Defaults to today's daily; never a future day. */

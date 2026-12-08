@@ -14,11 +14,11 @@ export const redis: any = new Proxy({}, {
 export const context: any = { userId: undefined, subredditName: 'ApexMidnightPass', postId: undefined, postData: undefined };
 export const calls: any[] = [];
 export const fail: Record<string, Error | undefined> = {};
-const usernames: Record<string, string> = {};
-export const setUser = (id?: string, name?: string) => { context.userId = id; if (id && name) usernames[id] = name; };
+const usernames = new Map<string, string>();
+export const setUser = (id?: string, name?: string) => { context.userId = id; if (id && name) usernames.set(id, name); };
 let seq = 0;
 export const reddit: any = {
-  getCurrentUsername: async () => (context.userId ? usernames[context.userId] ?? 'anon' : undefined),
+  getCurrentUsername: async () => (context.userId ? usernames.get(context.userId) ?? 'anon' : undefined),
   submitCustomPost: async (o: any) => { if (fail.post) throw fail.post; calls.push(['post', o.title, o.postData]); return { id: `t3_${++seq}` }; },
   submitComment: async (o: any) => { if (fail.comment) throw fail.comment; calls.push(['comment', o.id, o.text, o.runAs]); return { id: `t1_${++seq}` }; },
   setUserFlair: async (o: any) => { if (fail.flair) throw fail.flair; calls.push(['flair', o.username, o.text]); },
