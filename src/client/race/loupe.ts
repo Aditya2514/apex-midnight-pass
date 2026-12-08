@@ -17,8 +17,8 @@ export const loupeCorners = (cw: number, ch: number, W: number, dpr: number): Re
  * How much of the window the finger and hand hide (0..1), sampled on an 8×8 grid.
  * - The finger pad is an ellipse centred a little *above* the touch point: a real
  *   finger covers more screen beyond the spot it registers (about 50 px up).
- * - The hand is a cone below the fingertip that leans to the right, as for a right
- *   hand (most players): narrow on the left, widening fast to the bottom-right.
+ * - The hand is a band running diagonally down-right from the fingertip, as for a
+ *   right hand (most players): the area straight below-left of the finger stays free.
  */
 export const loupeHidden = (c: Rect, pen: { x: number; y: number }, dpr: number): number => {
   const ax = 38 * dpr;
@@ -34,7 +34,8 @@ export const loupeHidden = (c: Rect, pen: { x: number; y: number }, dpr: number)
       const ex = dx / ax;
       const ey = (dy + up) / ay;
       const onPad = ex * ex + ey * ey < 1;
-      const inHand = dy > 0 && dx > -(22 * dpr + dy * 0.3) && dx < 22 * dpr + dy * 0.9;
+      // A right index finger runs diagonally down-right from the tip, then the palm.
+      const inHand = dy > 0 && dx > -22 * dpr + dy * 0.55 && dx < 22 * dpr + dy * 1.1;
       if (onPad || inHand) hidden++;
     }
   }
@@ -46,19 +47,23 @@ export const loupeHidden = (c: Rect, pen: { x: number; y: number }, dpr: number)
  * 50 px above the touch point, so the margin is larger below the window than
  * elsewhere), or the hand hides a meaningful part of it.
  */
-export const loupeCovered = (c: Rect, pen: { x: number; y: number }, dpr: number): boolean => {
+export const loupeCovered = (c: Rect, pen: { x: number; y: number }, dpr: number, tolerance = 0.12): boolean => {
   const side = 22 * dpr;
   const below = 52 * dpr;
   const above = 22 * dpr;
   const tipOn = pen.x > c.x - side && pen.x < c.x + c.w + side && pen.y > c.y - above && pen.y < c.y + c.w + below;
-  return tipOn || loupeHidden(c, pen, dpr) > 0.12;
+  return tipOn || loupeHidden(c, pen, dpr) > tolerance;
 };
 
+/** Where the window goes for each quarter of the screen the finger is in. */
+export const LOUPE_FOR_QUARTER: Record<Corner, Corner> = { tl: 'bl', tr: 'tl', bl: 'tr', br: 'tl' };
+
 /**
- * Keep the current corner while it is clear (no flicker); otherwise take the
- * first clear one of: top corner away from the finger, the other top corner,
- * bottom-left (clear of a right hand), bottom-right. If none is fully clear,
- * take the one the finger and hand hide least.
+ * Pick the window's corner from the quarter of the screen the finger is in
+ * (see LOUPE_FOR_QUARTER). To avoid flicker it only switches once the finger is
+ * clearly inside a quarter, and it always leaves a corner the finger or hand
+ * covers. If the preferred corner is covered, the next clear one is used; if
+ * none is fully clear, the least hidden.
  */
 export const chooseLoupeCorner = (
   pen: { x: number; y: number },
@@ -69,12 +74,27 @@ export const chooseLoupeCorner = (
   current: Corner | ''
 ): Corner => {
   const cs = loupeCorners(cw, ch, W, dpr);
-  if (current && !loupeCovered(cs[current], pen, dpr)) return current;
-  const away: Corner = pen.x > cw / 2 ? 'tl' : 'tr';
-  const order: Corner[] = [away, away === 'tl' ? 'tr' : 'tl', 'bl', 'br'];
+  const left = pen.x < cw / 2;
+  const topHalf = pen.y < ch / 2;
+  const quarter: Corner = topHalf ? (left ? 'tl' : 'tr') : left ? 'bl' : 'br';
+  const preferred = LOUPE_FOR_QUARTER[quarter];
+  /** The preferred corner is kept unless the finger is on it or the hand hides over a third of it. */
+  const PREFERRED_TOLERANCE = 0.34;
+  const prefBlocked = loupeCovered(cs[preferred], pen, dpr, PREFERRED_TOLERANCE);
+  const margin = 24 * dpr;
+  const clearlyInside = Math.abs(pen.x - cw / 2) > margin && Math.abs(pen.y - ch / 2) > margin;
+  if (current && !loupeCovered(cs[current], pen, dpr)) {
+    if (current === preferred || !clearlyInside || prefBlocked) return current;
+    return preferred;
+  }
+  if (current === preferred && !prefBlocked) return current;
+  if (!prefBlocked) return preferred;
+  const awayTop: Corner = left ? 'tr' : 'tl';
+  const otherTop: Corner = left ? 'tl' : 'tr';
+  const order = ([preferred, awayTop, 'bl', otherTop, 'br'] as Corner[]).filter((k, i, a) => a.indexOf(k) === i);
   const clear = order.find((k) => !loupeCovered(cs[k], pen, dpr));
   if (clear) return clear;
-  let best: Corner = away;
+  let best: Corner = preferred;
   let least = Infinity;
   for (const k of order) {
     const h = loupeHidden(cs[k], pen, dpr);
